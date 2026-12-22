@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>社群數據分析｜死刑存廢輿論與情緒牽動研究</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="subpage.css">
+</head>
+
+<body>
+    <div class="ambient-backdrop" aria-hidden="true">
+        <div class="ambient-image"></div>
+        <div class="ambient-ray"></div>
+        <div class="ambient-shadow"></div>
+    </div>
+
+    <!-- 頂部極簡橫向導覽列 -->
+    <nav class="top-site-nav" aria-label="主導覽列">
+        <div class="top-nav-inner">
+            <a href="index.html" class="top-nav-item">議題簡介</a>
+            <a href="part1.html" class="top-nav-item active">社群數據分析</a>
+            <a href="part2.html" class="top-nav-item">熱門貼文分析</a>
+            <a href="part3.html" class="top-nav-item">有趣發現</a>
+            <a href="part4.html" class="top-nav-item">判決小遊戲</a>
+        </div>
+    </nav>
+
+    <main class="subpage-main">
+        <header class="page-hero">
+            <h1 class="page-title">社群數據分析</h1>
+            <div class="title-hairline" aria-hidden="true"></div>
+            <p class="page-lead">
+                在2025年1月1日至2026年12月31日為期1年的時間中，死刑議題聲量的兩大高峰分別為1月與12月。找出其原因能發現1月為黃麟凱伏法，12月為張文隨機攻擊兩者皆引發大量網路討論。可見當重大犯罪事件或死刑相關事件發生時，會帶動網路聲量提升。因此我們也選定這兩個月來作討論。
+            </p>
+        </header>
+
+        <!-- 互動式聲量統計折線圖 -->
+        <section class="content-section volume-chart-section" aria-label="死刑聲量統計折線圖">
+            <div class="volume-chart-card">
+                <div class="volume-chart-header">
+                    <h2 class="chart-heading">聲量統計折線圖</h2>
+                    <div class="chart-live-readout" id="chart-live-readout">
+                        <span class="readout-date" id="vol-readout-date">年度高峰 01/17</span>
+                        <strong class="readout-num" id="vol-readout-num">156,671 則</strong>
+                    </div>
+                </div>
+
+                <div class="volume-svg-wrap" id="volume-svg-wrap">
+                    <svg id="volume-line-svg" class="volume-line-svg" viewBox="0 0 1000 390" preserveAspectRatio="xMidYMid meet" role="img" aria-label="死刑聲量統計互動折線圖"></svg>
+                    <div id="volume-tooltip" class="volume-tooltip hidden" aria-hidden="true">
+                        <div class="tt-date" id="tt-date"></div>
+                        <div class="tt-val" id="tt-val"></div>
+                    </div>
+                </div>
+
+                <div class="volume-chart-footer">
+                    <span class="chart-source-note">資料來源：OPview意藍資訊</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- 兩月份聲量分佈對照（左：1月 vs 12月 互動對照折線圖 ｜ 右：文字說明） -->
+        <section class="content-section flourish-split-section" aria-label="兩月份聲量分佈比較">
+            <div class="compare-chart-card">
+                <div class="compare-chart-head">
+                    <h2 class="compare-chart-title">1月與12月聲量分佈對照</h2>
+                    <div class="compare-legend">
+                        <span class="cleg-item"><i class="cleg-dot dot-jan"></i>1月聲量</span>
+                        <span class="cleg-item"><i class="cleg-dot dot-dec"></i>12月聲量</span>
+                    </div>
+                </div>
+
+                <div class="volume-svg-wrap" id="compare-svg-wrap">
+                    <svg id="compare-line-svg" class="volume-line-svg" viewBox="0 0 640 370" preserveAspectRatio="xMidYMid meet" role="img" aria-label="1月與12月死刑聲量對照折線圖"></svg>
+                    <div id="compare-tooltip" class="volume-tooltip hidden" aria-hidden="true">
+                        <div class="tt-date" id="ctt-day"></div>
+                        <div class="ctt-row"><span class="ctt-jan">1月：</span><strong id="ctt-jan-val"></strong></div>
+                        <div class="ctt-row"><span class="ctt-dec">12月：</span><strong id="ctt-dec-val"></strong></div>
+                        <div class="tt-note hidden" id="ctt-note"></div>
+                        <div class="ctt-media hidden" id="ctt-media">
+                            <a href="https://www.facebook.com/photo/?fbid=1301494245329729&set=a.651734246972402" target="_blank" rel="noopener noreferrer" class="ctt-img-link">
+                                <img src="case-1224-taedp.jpg" alt="12月24日廢死聯盟記者會新聞畫面">
+                            </a>
+                            <div class="ctt-img-source">
+                                來源：<a href="https://www.facebook.com/photo/?fbid=1301494245329729&set=a.651734246972402" target="_blank" rel="noopener noreferrer">即影音 ↗</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="split-prose-panel">
+                <div class="prose-hairline" aria-hidden="true"></div>
+                <article class="prose-body">
+                    <p>
+                        細看兩月份的聲量分佈，執行死刑隔天的1月17日網路聲量達到全年度最高峰。年度第二高峰則為12月20日，張文於捷運中山站隨機攻擊後的隔天。同月的突發狀況出現在12月23日廢死聯盟發布臉書貼文隔天，引發網路輿論不滿，再次出現聲量高峰。比較兩月分的差異能看出與死刑直接相關的議題，聲量更為集中。
+                    </p>
+                </article>
+                <div class="prose-hairline hairline-bottom" aria-hidden="true"></div>
+            </div>
+        </section>
+
+        <!-- 橫幅滾動式三大事件簡介 -->
+        <section class="content-section events-banner-section" aria-label="三大事件簡介">
+            <div class="events-banner-header">
+                <h2 class="events-heading">三大事件簡介</h2>
+                <div class="events-nav-controls">
+                    <div class="events-step-pills" role="tablist" aria-label="切換三大事件">
+                        <button type="button" class="event-step-pill active" data-slide="0">01 黃麟凱伏法</button>
+                        <button type="button" class="event-step-pill" data-slide="1">02 張文隨機攻擊</button>
+                        <button type="button" class="event-step-pill" data-slide="2">03 廢死聯盟發文</button>
+                    </div>
+                    <div class="events-arrow-group">
+                        <button type="button" id="event-prev-btn" class="event-arrow-btn" aria-label="上一事件">‹</button>
+                        <button type="button" id="event-next-btn" class="event-arrow-btn arrow-next-hint" aria-label="下一事件">
+                            <span>向右切換</span>
+                            <span class="arrow-glyph">›</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="events-banner-track" class="events-banner-track">
+                <!-- 第一面：黃麟凱 -->
+                <article class="event-slide" data-slide-index="0">
+                    <div class="event-slide-grid">
+                        <div class="event-timeline-col">
+                            <h3 class="slide-title">黃麟凱死刑執行</h3>
+
+                            <ol class="event-timeline">
+                                <li class="timeline-step">
+                                    <span class="timeline-date">2013/10/1</span>
+                                    <p>20歲的黃麟凱因感情與金錢糾紛，變裝潛入王姓前女友住處，以童軍繩勒斃王母且絞殺性侵王女。</p>
+                                </li>
+                                <li class="timeline-arrow" aria-hidden="true">↓</li>
+                                <li class="timeline-step">
+                                    <span class="timeline-date">2017/7/3</span>
+                                    <p>法院考量如果判無期徒刑，執行逾25年就有機會假釋，因此再犯的風險很高，有處以極刑、永遠與世隔離的必要性，因此判處死刑。</p>
+                                </li>
+                                <li class="timeline-arrow" aria-hidden="true">↓</li>
+                                <li class="timeline-step">
+                                    <span class="timeline-date">2025/1/16</span>
+                                    <p>22：02執行槍決伏法。</p>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <figure class="event-figure-col">
+                            <a href="https://tw.news.yahoo.com/%E6%AD%BB%E5%9B%9A%E9%BB%83%E9%BA%9F%E5%87%B1%E6%A7%8D%E6%B1%BA-%E7%B5%9E%E6%AE%BA%E6%80%A7%E4%BE%B5%E5%89%8D%E5%A5%B3%E5%8F%8B%E5%A5%AA2%E5%91%BD-%E5%88%A4%E6%B1%BA%E6%9B%B8%E6%8F%AD%E4%BB%96-%E6%88%90%E9%AD%94%E4%B9%8B%E8%B7%AF-195459280.html" target="_blank" rel="noopener noreferrer" class="event-img-link" aria-label="前往 Yahoo新聞原報導">
+                                <div class="event-img-frame">
+                                    <img src="case-huang-yahoo.jpg" alt="黃麟凱伏法現場外媒體與警方維安畫面">
+                                </div>
+                            </a>
+                            <figcaption class="event-img-caption">
+                                來源：<a href="https://tw.news.yahoo.com/%E6%AD%BB%E5%9B%9A%E9%BB%83%E9%BA%9F%E5%87%B1%E6%A7%8D%E6%B1%BA-%E7%B5%9E%E6%AE%BA%E6%80%A7%E4%BE%B5%E5%89%8D%E5%A5%B3%E5%8F%8B%E5%A5%AA2%E5%91%BD-%E5%88%A4%E6%B1%BA%E6%9B%B8%E6%8F%AD%E4%BB%96-%E6%88%90%E9%AD%94%E4%B9%8B%E8%B7%AF-195459280.html" target="_blank" rel="noopener noreferrer">Yahoo新聞 ↗</a>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </article>
+
+                <!-- 第二面：張文隨機攻擊事件 -->
+                <article class="event-slide" data-slide-index="1">
+                    <div class="event-slide-grid">
+                        <div class="event-timeline-col">
+                            <h3 class="slide-title">張文捷運隨機攻擊事件</h3>
+
+                            <ol class="event-timeline">
+                                <li class="timeline-step">
+                                    <span class="timeline-date">2025/12/19 下午5點多</span>
+                                    <p>張文在台北車站M7地下通道附近丟擲煙霧彈，導致1名57歲男性送醫急救後宣告不治。</p>
+                                </li>
+                                <li class="timeline-arrow" aria-hidden="true">↓</li>
+                                <li class="timeline-step">
+                                    <span class="timeline-date">晚間6點多</span>
+                                    <p>犯案後，從地下街徒步走至捷運中山站附近旅館拿凶器，進入飯店房間時間約30秒，晚間6點多跑到捷運中山站外丟擲煙霧彈。</p>
+                                </li>
+                                <li class="timeline-arrow" aria-hidden="true">↓</li>
+                                <li class="timeline-step">
+                                    <span class="timeline-date">誠品南西店行凶</span>
+                                    <p>隨後持刀朝誠品南西店外民眾揮舞，最後闖入百貨行凶，造成2人心肺功能停止。張文最後從百貨6樓墜樓，送醫搶救不治。</p>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <figure class="event-figure-col">
+                            <a href="https://www.cna.com.tw/news/asoc/202512200003.aspx" target="_blank" rel="noopener noreferrer" class="event-img-link" aria-label="前往中央社原報導">
+                                <div class="event-img-frame">
+                                    <img src="case-chang-cna.jpg" alt="誠品南西店外警方拉起封鎖線採證畫面">
+                                </div>
+                            </a>
+                            <figcaption class="event-img-caption">
+                                來源：<a href="https://www.cna.com.tw/news/asoc/202512200003.aspx" target="_blank" rel="noopener noreferrer">中央社 ↗</a>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </article>
+
+                <!-- 第三面：廢死聯盟臉書發文引發反彈 -->
+                <article class="event-slide" data-slide-index="2">
+                    <div class="event-slide-grid">
+                        <div class="event-timeline-col">
+                            <h3 class="slide-title">廢死聯盟「殺錯，無法回頭」發文反彈</h3>
+
+                            <div class="event-narrative-box">
+                                <span class="timeline-date">2025/12/23</span>
+                                <p>
+                                    12月19日發生的台北隨機攻擊案，檢警持續追查凶嫌犯案動機，與此同時，<a href="https://www.facebook.com/photo.php?fbid=1199481455619603&set=a.593300062904415&type=3&ref=embed_post" target="_blank" rel="noopener noreferrer" class="inline-gold-link">台灣廢除死刑推動聯盟（TAEDP）</a>23日在臉書發文，指稱台灣在人權保障、民主憲政與死刑制度出現倒退，並以「殺錯，無法回頭」為圖文標題。引發大量網友留言。
+                                </p>
+                            </div>
+                        </div>
+
+                        <figure class="event-figure-col">
+                            <a href="https://udn.com/news/story/124687/9222823" target="_blank" rel="noopener noreferrer" class="event-img-link" aria-label="前往聯合新聞網原報導">
+                                <div class="event-img-frame frame-contain">
+                                    <img src="case-taedp-udn.jpg" alt="廢死聯盟「殺錯，無法回頭」臉書圖文">
+                                </div>
+                            </a>
+                            <figcaption class="event-img-caption">
+                                來源：<a href="https://udn.com/news/story/124687/9222823" target="_blank" rel="noopener noreferrer">聯合新聞網 ↗</a>
+                            </figcaption>
+                        </figure>
+                    </div>
+                </article>
+            </div>
+        </section>
+
+        <!-- 熱門關鍵字趨勢（排除政治）文字與雙月互動文字雲 -->
+        <section class="content-section wordcloud-section" aria-label="熱門關鍵字趨勢與互動文字雲">
+            <div class="subpage-prose wordcloud-prose">
+                <div class="prose-hairline" aria-hidden="true"></div>
+                <article class="prose-body">
+                    <p>
+                        從這兩個月的熱門關鍵字趨勢（排除政治）中，除去通用辭彙像：死刑、家人、人權、殺人等，能注意到查詢的內容幾乎都與當月事件有所連結，看似不相關的詞語同樣如此，像1月的歐盟便是<a href="https://www.eeas.europa.eu/delegations/taiwan/%E8%AA%8D%E8%AD%98%E8%BE%A6%E4%BA%8B%E8%99%95_zh?s=242" target="_blank" rel="noopener noreferrer" class="inline-gold-link">歐洲聯盟對外事務部</a>（EEAS）在黃麟凱死刑後隨即發表聲明，重申反對在所有情況下使用死刑、12月的白冰冰也是對張文事件的發聲、鄭捷則是大眾以此來做比較。廢死聯盟則因其立場與發文內容而穩定高居兩個月榜單中的前三名。
+                    </p>
+                </article>
+                <div class="prose-hairline hairline-bottom" aria-hidden="true"></div>
+            </div>
+
+            <!-- 天秤兩端意象雙文字雲 -->
+            <div class="scales-wordcloud-wrap">
+                <!-- 頂部古銅金天秤橫樑與雙端懸吊細線 -->
+                <div class="scales-rig" aria-hidden="true">
+                    <svg class="scales-rig-svg" viewBox="0 0 1000 112" preserveAspectRatio="none">
+                        <!-- 中央支點與頂飾 -->
+                        <line x1="500" y1="6" x2="500" y2="34" stroke="#c5a47e" stroke-width="1.6" />
+                        <polygon points="500,2 507,11 500,20 493,11" fill="#c5a47e" />
+                        <circle cx="500" cy="34" r="4.5" fill="#06080b" stroke="#c5a47e" stroke-width="1.8" />
+                        <!-- 水平天秤橫樑 -->
+                        <line x1="240" y1="34" x2="760" y2="34" stroke="#c5a47e" stroke-width="1.8" />
+                        <circle cx="240" cy="34" r="3.5" fill="#c5a47e" />
+                        <circle cx="760" cy="34" r="3.5" fill="#c5a47e" />
+                        <!-- 左端秤盤懸吊三線（連接1月文字雲頂緣） -->
+                        <line x1="240" y1="34" x2="20" y2="112" stroke="rgba(197, 164, 126, 0.55)" stroke-width="1.1" />
+                        <line x1="240" y1="34" x2="240" y2="112" stroke="rgba(197, 164, 126, 0.35)" stroke-width="1" stroke-dasharray="3 4" />
+                        <line x1="240" y1="34" x2="472" y2="112" stroke="rgba(197, 164, 126, 0.55)" stroke-width="1.1" />
+                        <!-- 右端秤盤懸吊三線（連接12月文字雲頂緣） -->
+                        <line x1="760" y1="34" x2="528" y2="112" stroke="rgba(197, 164, 126, 0.55)" stroke-width="1.1" />
+                        <line x1="760" y1="34" x2="760" y2="112" stroke="rgba(197, 164, 126, 0.35)" stroke-width="1" stroke-dasharray="3 4" />
+                        <line x1="760" y1="34" x2="980" y2="112" stroke="rgba(197, 164, 126, 0.55)" stroke-width="1.1" />
+                    </svg>
+                </div>
+
+                <div class="wordclouds-grid">
+                    <!-- 1月前20名互動文字雲（左秤盤） -->
+                    <div class="wordcloud-card scale-pan card-jan">
+                        <div class="wc-header">
+                            <h3 class="wc-title">1月熱門關鍵字（前20名）</h3>
+                            <span id="wc-readout-jan" class="wc-readout">#1 死刑犯 · 9,855</span>
+                        </div>
+                        <div id="wc-stage-jan" class="wc-stage" role="list" aria-label="1月前20名關鍵字文字雲"></div>
+                        <div class="scale-pan-base" aria-hidden="true"></div>
+                    </div>
+
+                    <!-- 12月前20名互動文字雲（右秤盤） -->
+                    <div class="wordcloud-card scale-pan card-dec">
+                        <div class="wc-header">
+                            <h3 class="wc-title">12月熱門關鍵字（前20名）</h3>
+                            <span id="wc-readout-dec" class="wc-readout">#1 死刑 · 13,640</span>
+                        </div>
+                        <div id="wc-stage-dec" class="wc-stage" role="list" aria-label="12月前20名關鍵字文字雲"></div>
+                        <div class="scale-pan-base" aria-hidden="true"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 平台聲量分布文字說明 -->
+        <section class="content-section subpage-prose platform-prose" aria-label="社群平台聲量分布說明">
+            <div class="prose-hairline" aria-hidden="true"></div>
+            <article class="prose-body">
+                <p>
+                    接著從聲量分布來看，多數內容集中在FB（臉書），其次是Threads，Instagram則幾乎沒有流量，在這基礎下，臉書的按讚、觀看與分享數也遠超其餘平台。同時熱門貼文多為新聞媒體發布的社群內容。我們推測可能是因為死刑議題討論聲量集中於發生社會事件時，而事件發生時，新聞媒體通常是第一時間發布內容的頻道且在具一定粉絲基礎下，自然成為網路民眾討論的聚集處。
+                </p>
+            </article>
+            <div class="prose-hairline hairline-bottom" aria-hidden="true"></div>
+        </section>
+
+        <!-- 左：網站排行（聲量數／互動數） ｜ 右：傳播趨勢氣泡圖（1月區間／12月區間） -->
+        <section class="content-section platform-rank-section" aria-label="社群網站排行與傳播趨勢氣泡圖">
+            <div class="platform-dual-grid">
+                <!-- 左欄：網站排行互動圖表 -->
+                <div class="rank-chart-card">
+                    <div class="rank-chart-head">
+                        <div class="rank-head-left">
+                            <h3 id="rank-unified-title" class="rank-chart-title">網站排行 — 聲量數</h3>
+                        </div>
+
+                        <div class="rank-mode-boxes" role="tablist" aria-label="切換聲量數或互動數">
+                            <button type="button" class="rank-box-btn active" data-rank-mode="volume" role="tab" aria-selected="true">
+                                <span class="check-box-icon" aria-hidden="true"></span>
+                                <span>聲量數</span>
+                            </button>
+                            <button type="button" class="rank-box-btn" data-rank-mode="engagement" role="tab" aria-selected="false">
+                                <span class="check-box-icon" aria-hidden="true"></span>
+                                <span>互動數</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="rank-sub-filters" class="rank-sub-filters" aria-label="指標圖例"></div>
+                    <div id="rank-unified-bars" class="rank-bars-list"></div>
+                </div>
+
+                <!-- 右欄：傳播趨勢氣泡圖（1月區間／12月區間切換） -->
+                <div class="rank-chart-card bubble-chart-card">
+                    <div class="rank-chart-head">
+                        <div class="rank-head-left">
+                            <h3 id="bubble-unified-title" class="rank-chart-title">傳播趨勢 — 氣泡圖</h3>
+                        </div>
+
+                        <div class="rank-mode-boxes" role="tablist" aria-label="切換1月或12月傳播趨勢">
+                            <button type="button" class="rank-box-btn bubble-mode-btn active" data-bubble-mode="jan" role="tab" aria-selected="true">
+                                <span class="check-box-icon" aria-hidden="true"></span>
+                                <span>1月</span>
+                            </button>
+                            <button type="button" class="rank-box-btn bubble-mode-btn" data-bubble-mode="dec" role="tab" aria-selected="false">
+                                <span class="check-box-icon" aria-hidden="true"></span>
+                                <span>12月</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="rank-sub-filters">
+                        <span class="rank-static-leg"><i class="rleg-dot bdot-media"></i>新聞媒體</span>
+                        <span class="rank-static-leg"><i class="rleg-dot bdot-taedp"></i>廢死聯盟</span>
+                        <span class="rank-static-leg"><i class="rleg-dot bdot-kol"></i>政治人物/黨派</span>
+                        <span class="rank-static-leg"><i class="rleg-dot bdot-community"></i>社群／Threads</span>
+                    </div>
+
+                    <div class="bubble-svg-wrap" id="bubble-svg-wrap">
+                        <svg id="bubble-trend-svg" class="volume-line-svg" viewBox="0 0 500 400" preserveAspectRatio="xMidYMid meet" role="img" aria-label="傳播趨勢互動氣泡圖"></svg>
+                        <div id="bubble-tooltip" class="volume-tooltip hidden" aria-hidden="true">
+                            <div class="tt-date" id="btt-period"></div>
+                            <div class="btt-name" id="btt-name"></div>
+                            <div class="btt-meta" id="btt-meta"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 情緒與五大框架過渡說明（左文 ｜ 右：正負情緒比直方圖） -->
+        <section class="content-section sentiment-split-section" aria-label="情緒傾向與正負情緒比直方圖">
+            <div class="split-prose-panel">
+                <div class="prose-hairline" aria-hidden="true"></div>
+                <article class="prose-body">
+                    <p>
+                        再來若從整體觀察死刑議題的貼文與留言情緒，會發現死刑議題負面聲量比例遠大於正面聲量。我們為找出為何網路輿論負面情緒高漲以及為何民意反對死刑，便透過小樣本留言與貼文觀察、OPVIEW的話題拆解與文字雲功能，將討論死刑的框架分為以下五種進行分析。
+                    </p>
+                </article>
+                <div class="prose-hairline hairline-bottom" aria-hidden="true"></div>
+            </div>
+
+            <!-- 右欄：正負情緒比-直方圖（暗調風格重建） -->
+            <div class="rank-chart-card sentiment-bar-card">
+                <div class="rank-chart-head">
+                    <h3 class="rank-chart-title">正負情緒比 — 直方圖</h3>
+                </div>
+
+                <div class="rank-sub-filters">
+                    <span class="rank-static-leg"><i class="rleg-dot sdot-pos"></i>正面則數</span>
+                    <span class="rank-static-leg"><i class="rleg-dot sdot-neg"></i>負面則數</span>
+                    <span class="rank-static-leg"><i class="rleg-dot sdot-pn"></i>P/N 比</span>
+                </div>
+
+                <svg class="volume-line-svg" viewBox="0 0 480 280" preserveAspectRatio="xMidYMid meet" role="img" aria-label="正負情緒比直方圖：正面123,343則、負面843,311則、P/N比0.15">
+                    <defs>
+                        <linearGradient id="posBarGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#8ba6c2" />
+                            <stop offset="100%" stop-color="#5d7691" />
+                        </linearGradient>
+                        <linearGradient id="negBarGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#d96b62" />
+                            <stop offset="100%" stop-color="#a8443c" />
+                        </linearGradient>
+                    </defs>
+
+                    <!-- Y 軸水平格線（0 ~ 1,000,000；右軸 P/N 0 ~ 4） -->
+                    <line x1="72" y1="24" x2="432" y2="24" class="chart-grid-line" />
+                    <text x="62" y="28" text-anchor="end" class="chart-axis-text">1,000,000</text>
+                    <text x="444" y="28" text-anchor="start" class="chart-axis-text">4</text>
+
+                    <line x1="72" y1="74" x2="432" y2="74" class="chart-grid-line" />
+                    <text x="62" y="78" text-anchor="end" class="chart-axis-text">750,000</text>
+                    <text x="444" y="78" text-anchor="start" class="chart-axis-text">3</text>
+
+                    <line x1="72" y1="124" x2="432" y2="124" class="chart-grid-line" />
+                    <text x="62" y="128" text-anchor="end" class="chart-axis-text">500,000</text>
+                    <text x="444" y="128" text-anchor="start" class="chart-axis-text">2</text>
+
+                    <line x1="72" y1="174" x2="432" y2="174" class="chart-grid-line" />
+                    <text x="62" y="178" text-anchor="end" class="chart-axis-text">250,000</text>
+                    <text x="444" y="178" text-anchor="start" class="chart-axis-text">1</text>
+
+                    <line x1="72" y1="224" x2="432" y2="224" stroke="rgba(236, 232, 225, 0.28)" stroke-width="1.2" />
+                    <text x="62" y="228" text-anchor="end" class="chart-axis-text">0</text>
+                    <text x="444" y="228" text-anchor="start" class="chart-axis-text">0</text>
+
+                    <!-- 正面則數長條：123,343 (高度 = 24.7px, y = 199.3) -->
+                    <rect x="128" y="199.3" width="84" height="24.7" rx="3" fill="url(#posBarGrad)" />
+                    <text x="170" y="190" class="chart-peak-label">123,343</text>
+
+                    <!-- P/N 比點：0.15 (右軸 0~4，y = 224 - (0.15/4)*200 = 216.5) -->
+                    <circle cx="238" cy="216.5" r="5.5" fill="#dfb878" stroke="#06080b" stroke-width="1.5" />
+                    <text x="238" y="205" text-anchor="middle" class="pn-dot-label">0.15</text>
+
+                    <!-- 負面則數長條：843,311 (高度 = 168.7px, y = 55.3) -->
+                    <rect x="266" y="55.3" width="84" height="168.7" rx="3" fill="url(#negBarGrad)" />
+                    <text x="308" y="45" class="chart-peak-label">843,311</text>
+
+                    <!-- X 軸標籤 -->
+                    <text x="240" y="254" text-anchor="middle" class="sentiment-x-label">死刑</text>
+                </svg>
+            </div>
+        </section>
+
+        <!-- 五大討論框架可翻面弧形圖卡 -->
+        <section id="five-frames" class="content-section frames-flip-section" aria-label="五大死刑討論框架">
+            <div class="frames-flip-grid">
+
+                <!-- 1. 人權 -->
+                <div class="flip-card" tabindex="0" role="button" aria-pressed="false" aria-label="翻開框架一：人權">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-front">
+                            <span class="flip-num">01</span>
+                            <h3 class="flip-title">人權</h3>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <p class="flip-desc">主要以死刑犯人權或者受害者人權角度進行討論</p>
+                            <span class="flip-cue">點擊翻面看範例 ↻</span>
+                        </div>
+                        <div class="flip-face flip-back">
+                            <span class="flip-num">01 · 人權範例</span>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <ul class="flip-examples">
+                                <li><span class="ex-src">廢死聯盟 TAEDP</span>「『終身監禁不得假釋』比較不殘忍嗎？生命尊嚴的剝奪，是不是另一種死刑？」</li>
+                                <li><span class="ex-src">民視新聞</span>「『殺錯無法回頭』廢死聯盟籲立即停止死刑！網氣哭：誰給被害人機會？」</li>
+                            </ul>
+                            <span class="flip-cue">點擊返回 ↺</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 2. 政治 -->
+                <div class="flip-card" tabindex="0" role="button" aria-pressed="false" aria-label="翻開框架二：政治">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-front">
+                            <span class="flip-num">02</span>
+                            <h3 class="flip-title">政治</h3>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <p class="flip-desc">以政治角度論述，包含攻擊或聲援特定政黨、貼標籤</p>
+                            <span class="flip-cue">點擊翻面看範例 ↻</span>
+                        </div>
+                        <div class="flip-face flip-back">
+                            <span class="flip-num">02 · 政治範例</span>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <ul class="flip-examples">
+                                <li><span class="ex-src">聯合報</span>「王世堅怒嗆廢死假仁假義：90%以上台灣人民主張死刑，不服的人請移民。」</li>
+                                <li><span class="ex-src">羅智強</span>「這票為反廢死而投，向實質廢死抗議，不讓少數踐踏民意！」</li>
+                            </ul>
+                            <span class="flip-cue">點擊返回 ↺</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 3. 復仇／情緒 -->
+                <div class="flip-card" tabindex="0" role="button" aria-pressed="false" aria-label="翻開框架三：復仇／情緒">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-front">
+                            <span class="flip-num">03</span>
+                            <h3 class="flip-title">復仇／情緒</h3>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <p class="flip-desc">指追求漢摩拉比法典式刑罰、以受害者角度論述應復仇以及情緒宣洩</p>
+                            <span class="flip-cue">點擊翻面看範例 ↻</span>
+                        </div>
+                        <div class="flip-face flip-back">
+                            <span class="flip-num">03 · 復仇／情緒範例</span>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <ul class="flip-examples">
+                                <li class="ex-compact"><span class="ex-src">Threads</span>「反覆強調『國家不能殺人』，卻很少同等力道談『國家如何回應被奪走的生命』。」</li>
+                                <li><span class="ex-src">中時新聞網</span>「昔被問若家人遇害，廢死執行長喊『我不知道』遭嗆偽君子。」</li>
+                            </ul>
+                            <span class="flip-cue">點擊返回 ↺</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 4. 死刑功能／量刑 -->
+                <div class="flip-card" tabindex="0" role="button" aria-pressed="false" aria-label="翻開框架四：死刑功能／量刑">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-front">
+                            <span class="flip-num">04</span>
+                            <h3 class="flip-title">死刑功能／量刑</h3>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <p class="flip-desc">指死刑的功能以及死刑的替代刑罰</p>
+                            <span class="flip-cue">點擊翻面看範例 ↻</span>
+                        </div>
+                        <div class="flip-face flip-back">
+                            <span class="flip-num">04 · 死刑功能／量刑範例</span>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <ul class="flip-examples">
+                                <li><span class="ex-src">Threads</span>「割頸案二審判12年、11年，表現良好弄個假釋不到十年就出來了。」</li>
+                                <li><span class="ex-src">名為變態的神父</span>「鄭捷快速執行死刑，有阻止張文出現嗎？死亡的恐懼有產生嚇阻力嗎？」</li>
+                            </ul>
+                            <span class="flip-cue">點擊返回 ↺</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 5. 對政府的不信任 -->
+                <div class="flip-card" tabindex="0" role="button" aria-pressed="false" aria-label="翻開框架五：對政府的不信任">
+                    <div class="flip-card-inner">
+                        <div class="flip-face flip-front">
+                            <span class="flip-num">05</span>
+                            <h3 class="flip-title">對政府的不信任</h3>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <p class="flip-desc">指：冤獄、批評政府、執政者</p>
+                            <span class="flip-cue">點擊翻面看範例 ↻</span>
+                        </div>
+                        <div class="flip-face flip-back">
+                            <span class="flip-num">05 · 對政府的不信任範例</span>
+                            <div class="flip-divider" aria-hidden="true"></div>
+                            <ul class="flip-examples">
+                                <li><span class="ex-src">關鍵時刻</span>「法扶請3個律師『幫殺人犯打官司』逃死刑！怒轟：用我的納稅錢搞這種事。」</li>
+                                <li><span class="ex-src">Threads</span>「不相信司法卻挺死刑的人，憑什麼相信死刑可以帶來正義？」</li>
+                            </ul>
+                            <span class="flip-cue">點擊返回 ↺</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 五大框架抽樣與卡方分析說明 -->
+        <section class="content-section subpage-prose chi-prose" aria-label="樣本篩選與卡方分析結果">
+            <div class="prose-hairline" aria-hidden="true"></div>
+            <article class="prose-body">
+                <p>
+                    我們將流量最高的一月與十二月分為上下半個月，各抓取最熱門的500則貼文與留言，共2000則做為分析論述框架與情緒的目標，並使用大型語言模型進行資料整理與編碼。
+                </p>
+                <p>
+                    完成後1718則貼文與留言，主文共1313則，回文共405則。來源部分FB（臉書）佔1021則，Threads佔628則，IG僅69則。其中復仇／情緒框架佔比最高，其次是政治框架，第三是死刑功能／量刑框架，第四是人權框架，對政府的不信任最少。
+                </p>
+                <p>
+                    進一步以卡方分析（Chi-squared test）看不同平台與框架間的情緒反應，發現（以下結果皆達顯著）：
+                </p>
+                <p>
+                    負面情緒部分FB最高，Thread第二，IG最低，若排除樣本數過低的IG並將正面與中立合併為非負面FB的負面情緒（64.94%）還是大於Thread（50.16%）。
+                </p>
+                <p>
+                    此外，政治在負面情緒上也高於其他所有框架，其次是復仇/情緒框架，最低的是人權框架。有趣的是正面情緒部分復仇/情緒框架最高，政治次之。其中人權框架是唯一中立情緒比例大於負面情緒的框架。
+                </p>
+            </article>
+            <div class="prose-hairline hairline-bottom" aria-hidden="true"></div>
+        </section>
+
+        <!-- 卡方分析視覺化：五大框架 × 情緒傾向 100% 堆疊長條圖 -->
+        <section class="content-section chi-chart-section" aria-label="五大框架與情緒傾向卡方分析圖表">
+            <div class="rank-chart-card chi-chart-card">
+                <div class="rank-chart-head">
+                    <div class="rank-head-left">
+                        <h3 class="rank-chart-title">五大框架 × 情緒傾向分布</h3>
+                    </div>
+                    <span class="chi-sample-tag">有效樣本 n = 1,718</span>
+                </div>
+
+                <div class="rank-sub-filters">
+                    <span class="rank-static-leg"><i class="rleg-dot cdot-neg"></i>負面情緒</span>
+                    <span class="rank-static-leg"><i class="rleg-dot cdot-neu"></i>中立情緒</span>
+                    <span class="rank-static-leg"><i class="rleg-dot cdot-pos"></i>正面情緒</span>
+                </div>
+
+                <div class="chi-bars-wrap" id="chi-bars-wrap">
+                    <div class="chi-midline" aria-hidden="true"><span>50%</span></div>
+                    <div id="chi-bars-list" class="chi-bars-list"></div>
+                    <div id="chi-tooltip" class="volume-tooltip hidden" aria-hidden="true">
+                        <div class="tt-date" id="ctt-title"></div>
+                        <div class="ctt-body" id="ctt-body"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾設計框 -->
+    <footer class="site-footer" aria-label="專題製作團隊與資料來源">
+        <div class="colophon-frame">
+            <span class="frame-corner corner-tl" aria-hidden="true"></span>
+            <span class="frame-corner corner-tr" aria-hidden="true"></span>
+            <span class="frame-corner corner-bl" aria-hidden="true"></span>
+            <span class="frame-corner corner-br" aria-hidden="true"></span>
+            <div class="colophon-inner">
+                <h2 class="colophon-institution">國立政治大學社交與行動媒體</h2>
+                <div class="colophon-divider" aria-hidden="true"></div>
+                <dl class="colophon-list">
+                    <div class="colophon-row row-full">
+                        <dt>組員</dt>
+                        <dd>王翊丞（新聞四）、傅祥銨（新聞四）、黃文浩（新聞四）、巫琦（新聞四）</dd>
+                    </div>
+                    <div class="colophon-grid-2">
+                        <div class="colophon-row"><dt>指導老師</dt><dd>鄭宇君</dd></div>
+                        <div class="colophon-row"><dt>發布日期</dt><dd>2026年12月23日</dd></div>
+                        <div class="colophon-row"><dt>社群數據來源</dt><dd>OPview意藍資訊</dd></div>
+                        <div class="colophon-row"><dt>協作工具</dt><dd>google antigravity、Gemini</dd></div>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </footer>
+
+    <script src="part1.js"></script>
+</body>
+
+</html>

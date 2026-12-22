@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>當恐慌席捲社群：重大案件下的死刑輿論與情緒反應</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <script>
+        if ('scrollRestoration' in history) {
+            history.scrollRestoration = 'manual';
+        }
+    </script>
+</head>
+
+<body class="on-cover">
+    <!-- =========================================================
+         全站共用動態光影背景層
+         在第一頁（封面）清晰呈現鐵窗光束、天秤與法槌；
+         向下滾動至第二、三頁時自動柔焦壓暗，營造沉浸景深轉場
+    ========================================================== -->
+    <div class="fixed-backdrop" aria-hidden="true">
+        <div id="cover-bg-image" class="backdrop-photo"></div>
+        <div class="backdrop-light-ray"></div>
+        <div class="backdrop-vignette"></div>
+    </div>
+
+    <!-- 頂部極簡橫向導覽列 -->
+    <nav class="top-site-nav" aria-label="主導覽列">
+        <div class="top-nav-inner">
+            <a href="index.html" class="top-nav-item active">議題簡介</a>
+            <a href="part1.html" class="top-nav-item">社群數據分析</a>
+            <a href="part2.html" class="top-nav-item">熱門貼文分析</a>
+            <a href="part3.html" class="top-nav-item">有趣發現</a>
+            <a href="part4.html" class="top-nav-item">判決小遊戲</a>
+        </div>
+    </nav>
+
+    <!-- 右側極簡頁次進度細線指示 -->
+    <aside class="scroll-progress-rail" aria-label="章節進度指示">
+        <span class="rail-tick active" data-target="track-1" data-label="01 封面"></span>
+        <span class="rail-tick" data-target="track-2" data-label="02 研究引言"></span>
+        <span class="rail-tick" data-target="track-3" data-label="03 立場投票"></span>
+        <span class="rail-tick" data-target="track-4" data-label="04 台灣民調態度"></span>
+    </aside>
+
+    <!-- =========================================================
+         具備停留緩衝行程的滾動容器 (Dwell-Buffered Scroll Deck)
+    ========================================================== -->
+    <div id="scroll-deck" class="scroll-deck">
+
+        <!-- PAGE 01：乾淨震撼封面頁（僅標題） -->
+        <div id="track-1" class="page-track" data-page="1">
+            <section id="page-1" class="snap-page page-cover" aria-label="封面">
+                <div class="cover-center reveal-block">
+                    <h1 class="cover-title">
+                        <span class="title-main">當恐慌席捲社群</span>
+                        <span class="title-divider" aria-hidden="true"></span>
+                        <span class="title-subline">重大案件下的死刑輿論與情緒反應</span>
+                    </h1>
+                </div>
+
+                <!-- 純視覺滾動光絲提示（無按鈕） -->
+                <div class="scroll-cue" aria-hidden="true">
+                    <span class="cue-line"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGE 02：研究主題文字內容頁（左：中央社捷運站圖 ｜ 中：引言文字 ｜ 右：東森新聞人像照） -->
+        <div id="track-2" class="page-track" data-page="2">
+            <section id="page-2" class="snap-page page-prose" aria-label="研究引言">
+                <div class="prose-editorial-layout reveal-block">
+                    <!-- 左側圖片：捷運站（中央社） -->
+                    <figure class="prose-side-figure">
+                        <a href="https://www.cna.com.tw/news/asoc/202512200025.aspx" target="_blank" rel="noopener noreferrer" class="figure-link" aria-label="前往中央社原新聞報導">
+                            <div class="figure-frame">
+                                <img src="case-mrt-cna.jpg" alt="捷運中山站案發現場周邊維安畫面">
+                            </div>
+                        </a>
+                        <figcaption class="figure-caption">
+                            來源：<a href="https://www.cna.com.tw/news/asoc/202512200025.aspx" target="_blank" rel="noopener noreferrer">中央社 ↗</a>
+                        </figcaption>
+                    </figure>
+
+                    <!-- 中央文字區 -->
+                    <div class="prose-stage">
+                        <div class="prose-hairline" aria-hidden="true"></div>
+                        <article class="prose-body">
+                            <p>
+                                死刑存廢一直是台灣社會備受爭議的公共議題。每當重大刑事案件發生，社群媒體上便湧現大量要求嚴懲加害者、批評司法制度，甚至抨擊廢死團體的聲音。從犯罪嚇阻、司法正義到人權保障，不同價值觀之間的衝突，使死刑議題經常伴隨強烈的情緒與對立。
+                            </p>
+                            <p>
+                                2025年1月16日，法務部執行黃麟凱死刑，同年12月19日，張文於捷運中山站隨機攻擊事件再度引發社會對死刑存廢的討論。
+                            </p>
+                            <p>
+                                在台灣民眾普遍支持保留死刑的情況下，社群媒體上的討論究竟反映了哪些訴求？民眾關心的是死刑能否有效遏止犯罪、受害者的權益能否獲得保障，還是對重大犯罪事件產生的憤怒，以及對政府與司法制度的不信任？
+                            </p>
+                        </article>
+                        <div class="prose-hairline hairline-bottom" aria-hidden="true"></div>
+                    </div>
+
+                    <!-- 右側圖片：人像照（東森新聞） -->
+                    <figure class="prose-side-figure">
+                        <a href="https://news.ebc.net.tw/news/society/466226" target="_blank" rel="noopener noreferrer" class="figure-link" aria-label="前往東森新聞原新聞報導">
+                            <div class="figure-frame">
+                                <img src="case-huang-ebc.jpg" alt="黃麟凱相關新聞畫面" class="img-portrait">
+                            </div>
+                        </a>
+                        <figcaption class="figure-caption">
+                            來源：<a href="https://news.ebc.net.tw/news/society/466226" target="_blank" rel="noopener noreferrer">東森新聞 ↗</a>
+                        </figcaption>
+                    </figure>
+                </div>
+
+                <div class="scroll-cue" aria-hidden="true">
+                    <span class="cue-line"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGE 03：死刑存廢立場即時投票與比例頁 -->
+        <div id="track-3" class="page-track" data-page="3">
+            <section id="page-3" class="snap-page page-vote" aria-label="死刑存廢立場調查">
+                <!-- 右上角極低調工具（掃碼參與） -->
+                <div class="vote-corner-tools">
+                    <button id="open-qr-btn" class="quiet-tool-btn" type="button">掃碼參與</button>
+                </div>
+
+                <div class="ballot-stage reveal-block">
+                    <div class="ballot-header">
+                        <h2 class="ballot-question">
+                            面對近期重大傷人事件引發的社會不安，<br class="desktop-br">您目前對台灣「死刑存廢」的立場最接近何者？
+                        </h2>
+                        <div class="header-hairline" aria-hidden="true"></div>
+                    </div>
+
+                    <form id="stance-vote-form" class="ballot-list" aria-label="死刑存廢立場投票">
+                        <!-- 支持維持死刑 -->
+                        <label class="stance-item" data-option="keep">
+                            <input type="radio" name="stance" value="keep">
+                            <div class="stance-top">
+                                <div class="stance-title-group">
+                                    <span class="stance-title">支持維持死刑</span>
+                                </div>
+                                <span id="pct-keep" class="stance-pct">0.0%</span>
+                            </div>
+                            <div class="stance-bar-track" aria-hidden="true">
+                                <div id="bar-keep" class="stance-bar-fill fill-keep" style="width: 0%"></div>
+                            </div>
+                        </label>
+
+                        <!-- 有條件支持廢死 -->
+                        <label class="stance-item" data-option="conditional">
+                            <input type="radio" name="stance" value="conditional">
+                            <div class="stance-top">
+                                <div class="stance-title-group">
+                                    <span class="stance-title">有條件支持廢死<span class="stance-sub">（改終身監禁不得假釋）</span></span>
+                                </div>
+                                <span id="pct-conditional" class="stance-pct">0.0%</span>
+                            </div>
+                            <div class="stance-bar-track" aria-hidden="true">
+                                <div id="bar-conditional" class="stance-bar-fill fill-brass" style="width: 0%"></div>
+                            </div>
+                        </label>
+
+                        <!-- 支持全面廢除死刑 -->
+                        <label class="stance-item" data-option="abolish">
+                            <input type="radio" name="stance" value="abolish">
+                            <div class="stance-top">
+                                <div class="stance-title-group">
+                                    <span class="stance-title">支持全面廢除死刑</span>
+                                </div>
+                                <span id="pct-abolish" class="stance-pct">0.0%</span>
+                            </div>
+                            <div class="stance-bar-track" aria-hidden="true">
+                                <div id="bar-abolish" class="stance-bar-fill fill-slate" style="width: 0%"></div>
+                            </div>
+                        </label>
+
+                        <!-- 中立／尚在觀望 -->
+                        <label class="stance-item" data-option="neutral">
+                            <input type="radio" name="stance" value="neutral">
+                            <div class="stance-top">
+                                <div class="stance-title-group">
+                                    <span class="stance-title">中立／尚在觀望</span>
+                                </div>
+                                <span id="pct-neutral" class="stance-pct">0.0%</span>
+                            </div>
+                            <div class="stance-bar-track" aria-hidden="true">
+                                <div id="bar-neutral" class="stance-bar-fill fill-ash" style="width: 0%"></div>
+                            </div>
+                        </label>
+                    </form>
+                </div>
+
+                <div class="scroll-cue" aria-hidden="true">
+                    <span class="cue-line"></span>
+                </div>
+            </section>
+        </div>
+
+        <!-- PAGE 04：臺灣社會民調態度與研究導引（往下滾動直接進入 社群數據分析 part1.html） -->
+        <div id="track-4" class="page-track track-last" data-page="4">
+            <section id="page-4" class="snap-page page-fourth" aria-label="臺灣社會民調態度">
+                <div class="poll-compare-layout reveal-block">
+                    <!-- 左欄：上下兩張互動式圓餅圖（滑鼠移上或點擊切片顯示數值，無固定圖例文字） -->
+                    <div class="poll-charts-col">
+                        <!-- 左上：2016 國家發展委員會互動圓餅圖 -->
+                        <figure class="poll-chart-card">
+                            <div class="chart-card-head">
+                                <span class="chart-year">2016</span>
+                                <span class="chart-sample">n = 3,013</span>
+                            </div>
+                            <div class="interactive-pie-wrap" id="pie-ndc-wrap">
+                                <svg class="interactive-pie-svg" viewBox="0 0 200 200" role="img" aria-label="2016年國發會民調互動圓餅圖"></svg>
+                                <div class="pie-center-readout">
+                                    <strong class="readout-val">87.9%</strong>
+                                    <span class="readout-label">不贊成廢除</span>
+                                </div>
+                            </div>
+                            <figcaption class="chart-source">
+                                來源：<a href="https://www.ndc.gov.tw/Common/HitCount.ashx?p=C535150A0F617C686388A00201200DDDBC4195A5D2BE5A7F6775BE1F0A0984713A936F7220BEE3FBD26AED98C75F3839BAD00DDD840B7D34C98C98EDDF1FC1D752F06E1A6E4A7BD29B1E468E61ADAE319C878F8C3414B21F1C3FAAE53AA0DC56C462B3A677A55748&type=FB01D469347C76A7&s=6423CFF3C2F3C511&icon=.pdf" target="_blank" rel="noopener noreferrer">國家發展委員會 ↗</a>
+                            </figcaption>
+                        </figure>
+
+                        <!-- 左下：2024 財團法人台灣民意基金會互動圓餅圖 -->
+                        <figure class="poll-chart-card">
+                            <div class="chart-card-head">
+                                <span class="chart-year">2024</span>
+                                <span class="chart-sample">n = 1,077</span>
+                            </div>
+                            <div class="interactive-pie-wrap" id="pie-tpof-wrap">
+                                <svg class="interactive-pie-svg" viewBox="0 0 200 200" role="img" aria-label="2024年台灣民意基金會民調互動圓餅圖"></svg>
+                                <div class="pie-center-readout">
+                                    <strong class="readout-val">84.6%</strong>
+                                    <span class="readout-label">不贊成廢除</span>
+                                </div>
+                            </div>
+                            <figcaption class="chart-source">
+                                來源：<a href="https://www.tpof.org/wp-content/uploads/2024/05/20240527-%E3%80%8C%E5%9C%8B%E4%BA%BA%E5%B0%8D%E7%95%B6%E5%89%8D%E6%AD%BB%E5%88%91%E5%AD%98%E5%BB%A2%E7%9B%B8%E9%97%9C%E8%AD%B0%E9%A1%8C%E7%9A%84%E6%85%8B%E5%BA%A6%E3%80%8DTPOF5%E6%9C%88%E5%8D%B3%E6%99%82%E6%B0%91%E8%AA%BF%E4%B9%8B2.pdf?utm_source=chatgpt.com#page=1" target="_blank" rel="noopener noreferrer">財團法人台灣民意基金會 ↗</a>
+                            </figcaption>
+                        </figure>
+                    </div>
+
+                    <!-- 右欄：維持原先文字排版 -->
+                    <div class="prose-stage prose-wide">
+                        <div class="prose-hairline" aria-hidden="true"></div>
+                        <article class="prose-body">
+                            <p class="prose-lead-line">
+                                決定完自己的立場，我們將目光轉向臺灣社會對於死刑的態度：
+                            </p>
+                            <p>
+                                2016年<a href="https://www.ndc.gov.tw/News_Content.aspx?n=1A876BE08B130FDA&sms=C494EE4722A59019&s=EB579320CE2D72C6" target="_blank" rel="noopener noreferrer" class="prose-inline-link">國家發展委員會</a>統計3,013位成年人，有近88%的受訪者不贊成廢除死刑；另有不到5％的受訪者贊成廢除死刑，主要理由為死刑不能有效遏止犯罪，以及死刑違反人權，政府無權剝奪生命權。
+                            </p>
+                            <p>
+                                根據<a href="https://www.tpof.org/wp-content/uploads/2024/05/20240527-%E3%80%8C%E5%9C%8B%E4%BA%BA%E5%B0%8D%E7%95%B6%E5%89%8D%E6%AD%BB%E5%88%91%E5%AD%98%E5%BB%A2%E7%9B%B8%E9%97%9C%E8%AD%B0%E9%A1%8C%E7%9A%84%E6%85%8B%E5%BA%A6%E3%80%8DTPOF5%E6%9C%88%E5%8D%B3%E6%99%82%E6%B0%91%E8%AA%BF%E4%B9%8B2.pdf?utm_source=chatgpt.com#page=1" target="_blank" rel="noopener noreferrer" class="prose-inline-link">財團法人台灣民意基金會</a>於2024年5月公布的《國人對當前死刑存廢相關議題的態度》民調，在1,077份有效樣本中，有84.6%的民眾不贊成廢除死刑，僅10%的民眾贊成廢除死刑，其餘5.4%則表示沒有意見或不知道，顯示保留死刑仍是台灣社會的主流意見。雖然數字能呈現大眾對死刑存廢的立場，卻難以完整解釋背後的動機與情緒。
+                            </p>
+                            <p class="prose-closing-line">
+                                所以就跟著我們的視角來觀察社群媒體上對於死刑議題的真實樣貌。
+                            </p>
+                        </article>
+                        <div class="prose-hairline hairline-bottom" aria-hidden="true"></div>
+                    </div>
+                </div>
+
+                <div class="next-chapter-cue" aria-hidden="true">
+                    <span>向下滾動進入 社群數據分析</span>
+                    <div class="scroll-cue">
+                        <span class="cue-line"></span>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+    </div>
+
+    <!-- =====================================================
+         彈窗 1：手機掃碼參與投票 (QR Code)
+    ====================================================== -->
+    <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+        <div class="modal-card qr-modal-card">
+            <div class="modal-header">
+                <h3 id="qr-modal-title">掃描 QR Code 參與投票</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="qr-modal" aria-label="關閉">✕</button>
+            </div>
+
+            <div class="qr-body">
+                <div class="qr-image-frame">
+                    <img id="qr-code-img" alt="投票頁面 QR Code" width="220" height="220">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- =====================================================
+         彈窗 2：雲端同步與重置設定
+    ====================================================== -->
+    <div id="admin-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+        <div class="modal-card admin-modal-card">
+            <div class="modal-header">
+                <h3 id="admin-modal-title">跨裝置同步與展示設定</h3>
+                <button type="button" class="modal-close-btn" data-close-modal="admin-modal" aria-label="關閉">✕</button>
+            </div>
+
+            <div class="admin-section">
+                <p class="admin-status-line">
+                    目前連線狀態：<span id="sync-status-text">本機預覽模式</span>
+                </p>
+                <p class="admin-desc">
+                    如需跨手機即時同步比例，請貼上 Firebase Realtime Database 網址（或填入 <code>script.js</code> 頂部的 <code>DEFAULT_CLOUD_DB_URL</code>）：
+                </p>
+                <div class="input-action-group">
+                    <input id="cloud-db-input" type="url" class="modal-input"
+                        placeholder="https://your-project-default-rtdb.firebasedatabase.app">
+                    <button id="save-cloud-db-btn" type="button" class="primary-action-btn">連線</button>
+                </div>
+                <div class="admin-quick-row">
+                    <button id="clear-cloud-db-btn" type="button" class="text-link-btn">切回本機模式</button>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <div class="admin-btn-grid">
+                    <button id="unlock-vote-btn" type="button" class="secondary-action-btn">
+                        解除本機投票鎖定
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+
+</html>

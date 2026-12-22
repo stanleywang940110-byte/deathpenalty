@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>判決小遊戲｜死刑存廢輿論與情緒牽動研究</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Noto+Sans+TC:wght@300;400;500;700&family=Noto+Serif+TC:wght@400;500;600;700;900&display=swap"
+        rel="stylesheet">
+    <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+    <link rel="stylesheet" href="subpage.css">
+    <style>
+        /* 讓小遊戲區塊與全站深色古銅金風格無縫融合，並適配單一視窗高度 */
+        .game-shell {
+            position: relative;
+            z-index: 2;
+            max-width: 1060px;
+            min-height: 100vh;
+            min-height: 100svh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            margin: 0 auto;
+            padding: 68px clamp(14px, 2.5vw, 28px) 24px;
+        }
+
+        .site-footer {
+            min-height: 85vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-top: 48px;
+        }
+
+        .game-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 10px;
+            padding: 6px 14px;
+            border-radius: 12px;
+            background: rgba(12, 16, 24, 0.72);
+            border: 1px solid rgba(197, 164, 126, 0.24);
+            backdrop-filter: blur(10px);
+        }
+
+        .game-toolbar-title {
+            font-family: var(--font-serif);
+            font-size: 0.92rem;
+            font-weight: 600;
+            letter-spacing: 0.08em;
+            color: var(--parchment);
+        }
+
+        /* 單屏緊湊微調：讓封面與法庭主畫面不需滾動即可完整檢視 */
+        #screen-start .cover-stage {
+            max-height: calc(100vh - 142px);
+        }
+        #screen-court .court-scene-pad {
+            padding: 12px 20px 8px;
+        }
+        #court-svg {
+            max-height: clamp(136px, 23vh, 188px);
+            width: auto;
+            margin: 0 auto;
+        }
+        #gavel-svg {
+            max-height: clamp(86px, 14vh, 112px);
+        }
+        #panel-controls {
+            padding: 12px 20px 14px;
+        }
+        #panel-controls .verdict-medallion {
+            width: clamp(84px, 11.5vh, 102px);
+            height: clamp(84px, 11.5vh, 102px);
+            padding: 8px;
+        }
+        #panel-controls .verdict-medallion::before {
+            inset: 5px;
+        }
+        #panel-controls .verdict-medallion .medallion-title {
+            font-size: 14.5px;
+        }
+        #panel-controls .verdict-medallion[data-verdict="death"] .medallion-title {
+            font-size: 18px;
+        }
+        #panel-controls .verdict-medallion .medallion-stack {
+            font-size: 13.5px;
+        }
+        #btn-deliver, #btn-open-file {
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+        /* 宣判結果模式：略微收合上方舞台與結果卡片內距，確保結果與「進入下一案」完整落在單一視窗 */
+        #court-stage-wrapper.verdict-mode .court-scene-pad {
+            padding-top: 8px;
+            padding-bottom: 4px;
+        }
+        #court-stage-wrapper.verdict-mode #court-svg {
+            max-height: clamp(104px, 16vh, 138px);
+        }
+        #court-stage-wrapper.verdict-mode #gavel-svg {
+            max-height: clamp(74px, 11vh, 96px);
+        }
+        #panel-result {
+            padding: 12px 18px 14px;
+        }
+        #panel-result .result-card-court,
+        #panel-result .result-card-archive {
+            padding: 14px 18px;
+        }
+        #panel-result .result-card-court p,
+        #panel-result .result-card-archive p {
+            font-size: 13.5px;
+            line-height: 1.62;
+            margin-bottom: 10px;
+        }
+        #panel-result #result-real-key {
+            font-size: 12px;
+            line-height: 1.55;
+            margin-bottom: 0;
+        }
+        #panel-result #btn-next {
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .game-shell,
+        #modal-dossier,
+        #modal-protest,
+        #toast {
+            font-family: var(--font-serif);
+        }
+
+        .game-shell button,
+        #modal-dossier button,
+        #modal-protest button {
+            font-family: var(--font-serif);
+        }
+
+        .font-serif-tc {
+            font-family: var(--font-serif);
+        }
+
+        @keyframes gavelSlam {
+            0%   { transform: rotate(-28deg) translate(0, 0); }
+            32%  { transform: rotate(-56deg) translate(8px, -12px); }
+            56%  { transform: rotate(13deg) translate(-7px, 9px); }
+            72%  { transform: rotate(2deg) translate(-2px, 2px); }
+            100% { transform: rotate(-28deg) translate(0, 0); }
+        }
+        .animate-gavel {
+            transform-origin: 82% 76%;
+            animation: gavelSlam 0.58s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        @keyframes shockwave {
+            0%   { transform: scale(0.35); opacity: 0.95; }
+            100% { transform: scale(2.5); opacity: 0; }
+        }
+        .animate-shockwave {
+            transform-origin: center;
+            animation: shockwave 0.6s ease-out forwards;
+        }
+        @keyframes shockwaveDelay {
+            0%   { transform: scale(0.3); opacity: 0.7; }
+            100% { transform: scale(3.1); opacity: 0; }
+        }
+        .animate-shockwave-2 {
+            transform-origin: center;
+            animation: shockwaveDelay 0.72s 0.07s ease-out forwards;
+        }
+        @keyframes courtShake {
+            0%, 100% { transform: translate3d(0, 0, 0); }
+            18% { transform: translate3d(-5px, 3px, 0); }
+            36% { transform: translate3d(5px, -3px, 0); }
+            54% { transform: translate3d(-3px, 2px, 0); }
+            72% { transform: translate3d(3px, -1px, 0); }
+        }
+        .animate-shake {
+            animation: courtShake 0.4s ease-in-out;
+        }
+        @keyframes stampPop {
+            0%   { transform: scale(2.3) rotate(-16deg); opacity: 0; }
+            68%  { transform: scale(0.92) rotate(-6deg); opacity: 1; }
+            100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+        }
+        .animate-stamp {
+            animation: stampPop 0.4s cubic-bezier(0.2, 0.9, 0.3, 1.15) forwards;
+        }
+        @keyframes fadeSlideUp {
+            0%   { opacity: 0; transform: translateY(10px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes avatarTremble {
+            0%, 100% { transform: translate(0, 0); }
+            20% { transform: translate(-1.2px, 0.8px); }
+            40% { transform: translate(1.2px, -0.4px); }
+            60% { transform: translate(-0.9px, -0.7px); }
+            80% { transform: translate(1.0px, 0.9px); }
+        }
+        .animate-tremble {
+            animation: avatarTremble 0.24s infinite;
+        }
+        .animate-fade-up {
+            animation: fadeSlideUp 0.4s ease-out forwards;
+        }
+        .tactile-btn {
+            transition: transform 0.1s ease, box-shadow 0.18s ease, background-color 0.15s ease, border-color 0.15s ease;
+        }
+        .tactile-btn:active:not(:disabled) {
+            transform: translateY(2px);
+        }
+        .dossier-paper {
+            background:
+                repeating-linear-gradient(0deg, rgba(120, 85, 45, 0.03) 0px, rgba(120, 85, 45, 0.03) 1px, transparent 1px, transparent 28px),
+                linear-gradient(180deg, #fcf9f2 0%, #f3eadc 100%);
+            color: #292524;
+        }
+        .wood-desk {
+            background:
+                repeating-linear-gradient(90deg, rgba(255, 215, 165, 0.025) 0px, rgba(255, 215, 165, 0.025) 2px, transparent 2px, transparent 18px),
+                linear-gradient(180deg, #3b2619 0%, #261810 55%, #170f0a 100%);
+            box-shadow: inset 0 2px 0 rgba(197, 164, 126, 0.25), 0 -10px 28px rgba(0, 0, 0, 0.55);
+        }
+        .court-wall {
+            background:
+                radial-gradient(ellipse 65% 50% at 50% 8%, rgba(197, 164, 126, 0.12) 0%, transparent 72%),
+                radial-gradient(circle at 50% 24%, #1a1d24 0%, #10131a 68%, #090b10 100%);
+        }
+        .cover-stage {
+            background:
+                radial-gradient(circle at 50% 22%, rgba(197, 164, 126, 0.16) 0%, transparent 56%),
+                linear-gradient(180deg, rgba(18, 21, 29, 0.92) 0%, rgba(9, 11, 16, 0.97) 100%);
+            border: 1px solid rgba(197, 164, 126, 0.3);
+            box-shadow: 0 28px 70px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(236, 232, 225, 0.1);
+        }
+        @keyframes coverGavelIdle {
+            0%, 100% { transform: rotate(-22deg) translateY(0px); }
+            50%      { transform: rotate(-28deg) translateY(-4px); }
+        }
+        .animate-cover-gavel {
+            transform-origin: 62% 70%;
+            animation: coverGavelIdle 3.2s ease-in-out infinite;
+        }
+        @keyframes dustFloat {
+            0%   { transform: translateY(0) translateX(0); opacity: 0; }
+            20%  { opacity: 0.7; }
+            80%  { opacity: 0.45; }
+            100% { transform: translateY(-48px) translateX(10px); opacity: 0; }
+        }
+        .dust-mote {
+            position: absolute;
+            border-radius: 9999px;
+            background: radial-gradient(circle, rgba(230, 204, 167, 0.85), rgba(197, 164, 126, 0));
+            pointer-events: none;
+            animation: dustFloat 6s linear infinite;
+        }
+        .btn-game-play {
+            position: relative;
+            overflow: hidden;
+        }
+        .btn-game-play::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: -120%;
+            width: 60%;
+            height: 100%;
+            background: linear-gradient(120deg, transparent, rgba(255, 255, 255, 0.42), transparent);
+            transition: left 0.55s ease;
+        }
+        .btn-game-play:hover::after {
+            left: 140%;
+        }
+        .btn-start-plaque {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #fce7b2 0%, #e7ba5f 48%, #bc8027 100%);
+            color: #160a02;
+            border: 1px solid #fae3b0;
+            box-shadow:
+                0 6px 0 #59340e,
+                0 16px 34px rgba(0, 0, 0, 0.62),
+                0 0 28px rgba(224, 168, 72, 0.28),
+                inset 0 1.5px 0 rgba(255, 252, 238, 0.9),
+                inset 0 -2px 5px rgba(74, 38, 8, 0.48);
+            font-weight: 800;
+            text-shadow: 0 1px 0 rgba(255, 244, 214, 0.55);
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, filter 0.18s ease;
+        }
+        .btn-start-plaque::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 0.6rem;
+            border: 1px solid rgba(58, 30, 8, 0.26);
+            pointer-events: none;
+        }
+        .btn-start-plaque:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.06);
+        }
+        .btn-start-plaque:active {
+            transform: translateY(4px);
+            box-shadow: 0 2px 0 #4a2a0b, 0 6px 14px rgba(0, 0, 0, 0.55);
+        }
+        .btn-rivet {
+            width: 5px;
+            height: 5px;
+            border-radius: 9999px;
+            background: radial-gradient(circle at 35% 35%, #fff3d1, #6b3f11 75%);
+            box-shadow: 0 1px 1px rgba(255, 240, 195, 0.45), inset 0 1px 1px rgba(0, 0, 0, 0.45);
+            flex-shrink: 0;
+        }
+        .btn-secondary-plaque {
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, #212734 0%, #141821 56%, #0d1017 100%);
+            color: #ece8e1;
+            border: 1px solid rgba(197, 164, 126, 0.48);
+            box-shadow:
+                0 6px 0 #080a0f,
+                0 14px 28px rgba(0, 0, 0, 0.52),
+                inset 0 1px 0 rgba(236, 232, 225, 0.14);
+            transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, border-color 0.18s ease;
+        }
+        .btn-secondary-plaque::before {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border-radius: 0.6rem;
+            border: 1px solid rgba(197, 164, 126, 0.2);
+            pointer-events: none;
+        }
+        .btn-secondary-plaque:hover {
+            transform: translateY(-2px);
+            border-color: rgba(230, 204, 167, 0.82);
+        }
+        .btn-secondary-plaque:active {
+            transform: translateY(4px);
+        }
+        .verdict-medallion {
+            position: relative;
+            width: 112px;
+            height: 112px;
+            border-radius: 9999px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 12px;
+            background: transparent;
+            border: 2px solid rgba(218, 188, 134, 0.55);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+            color: #f3ead8;
+            cursor: pointer;
+            transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease, color 0.2s ease;
+        }
+        @media (min-width: 640px) {
+            .verdict-medallion { width: 124px; height: 124px; }
+        }
+        .verdict-medallion::before {
+            content: "";
+            position: absolute;
+            inset: 7px;
+            border-radius: 9999px;
+            border: 1px solid rgba(218, 188, 134, 0.26);
+            pointer-events: none;
+            transition: border-color 0.2s ease;
+        }
+        .verdict-medallion:hover {
+            transform: translateY(-2px);
+            background: rgba(255, 255, 255, 0.03);
+        }
+        .verdict-medallion .medallion-title {
+            position: relative;
+            z-index: 1;
+            font-family: var(--font-serif);
+            font-size: 16px;
+            font-weight: 900;
+            letter-spacing: 0.1em;
+            padding-left: 0.1em;
+            line-height: 1.25;
+            text-align: center;
+            white-space: nowrap;
+            color: inherit;
+        }
+        .verdict-medallion[data-verdict="death"] .medallion-title {
+            font-size: 20px;
+            letter-spacing: 0.26em;
+            padding-left: 0.26em;
+        }
+        .verdict-medallion .medallion-stack {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            font-family: var(--font-serif);
+            font-size: 15px;
+            font-weight: 900;
+            letter-spacing: 0.2em;
+            padding-left: 0.2em;
+            line-height: 1.15;
+            color: inherit;
+        }
+        .verdict-medallion .medallion-divider {
+            width: 28px;
+            height: 1px;
+            background: rgba(110, 231, 183, 0.48);
+            margin-left: -0.2em;
+            transition: background 0.2s ease;
+        }
+        .verdict-medallion[data-verdict="free"] { border-color: rgba(74, 222, 128, 0.58); color: #d8f8e5; }
+        .verdict-medallion[data-verdict="free"]::before { border-color: rgba(74, 222, 128, 0.26); }
+        .verdict-medallion[data-verdict="prison"] { border-color: rgba(251, 191, 36, 0.6); color: #fef3c7; }
+        .verdict-medallion[data-verdict="prison"]::before { border-color: rgba(251, 191, 36, 0.26); }
+        .verdict-medallion[data-verdict="life"] { border-color: rgba(129, 140, 248, 0.62); color: #e0e7ff; }
+        .verdict-medallion[data-verdict="life"]::before { border-color: rgba(129, 140, 248, 0.28); }
+        .verdict-medallion[data-verdict="death"] { border-color: rgba(248, 113, 113, 0.64); color: #fee2e2; }
+        .verdict-medallion[data-verdict="death"]::before { border-color: rgba(248, 113, 113, 0.28); }
+        .verdict-medallion.is-active { transform: translateY(-3px) scale(1.05); }
+        .verdict-medallion[data-verdict="free"].is-active {
+            border: 2.5px solid #6ee7b7;
+            color: #ecfdf5;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(52, 211, 153, 0.22), 0 0 24px rgba(52, 211, 153, 0.34);
+        }
+        .verdict-medallion[data-verdict="prison"].is-active {
+            border: 2.5px solid #fcd34d;
+            color: #fffbeb;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(245, 158, 11, 0.24), 0 0 24px rgba(245, 158, 11, 0.36);
+        }
+        .verdict-medallion[data-verdict="life"].is-active {
+            border: 2.5px solid #a5b4fc;
+            color: #eef2ff;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(129, 140, 248, 0.24), 0 0 24px rgba(129, 140, 248, 0.36);
+        }
+        .verdict-medallion[data-verdict="death"].is-active {
+            border: 2.5px solid #fca5a5;
+            color: #fef2f2;
+            box-shadow: 0 10px 26px rgba(0, 0, 0, 0.42), 0 0 0 3px rgba(239, 68, 68, 0.26), 0 0 26px rgba(239, 68, 68, 0.4);
+        }
+        .cover-stamp-mark {
+            transform: rotate(-13deg);
+            border: 2.5px solid rgba(220, 38, 38, 0.28);
+            color: rgba(248, 113, 113, 0.24);
+            box-shadow: inset 0 0 0 1px rgba(220, 38, 38, 0.14);
+        }
+        @keyframes tension-flash {
+            0%, 100% { background-color: #ef4444; box-shadow: 0 0 12px rgba(239, 68, 68, 0.7); }
+            50% { background-color: #991b1b; box-shadow: 0 0 2px rgba(239, 68, 68, 0.25); }
+        }
+        .tension-alert {
+            background-color: #ef4444 !important;
+            animation: tension-flash 0.65s ease-in-out infinite;
+        }
+        @keyframes protest-pop {
+            0% { opacity: 0; transform: scale(0.92) translateY(14px); }
+            100% { opacity: 1; transform: scale(1) translateY(0); }
+        }
+        .animate-protest-pop {
+            animation: protest-pop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+        .result-card-court {
+            position: relative;
+            background: linear-gradient(180deg, rgba(40, 31, 24, 0.96) 0%, rgba(23, 18, 14, 0.98) 100%);
+            border: 1px solid rgba(218, 178, 110, 0.34);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.56), inset 0 1px 0 rgba(253, 232, 184, 0.14);
+        }
+        .result-card-court::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(218, 178, 110, 0.12);
+            pointer-events: none;
+        }
+        .result-card-archive {
+            position: relative;
+            background: linear-gradient(160deg, rgba(72, 46, 18, 0.48) 0%, rgba(32, 23, 16, 0.96) 52%, rgba(21, 15, 11, 0.99) 100%);
+            border: 1px solid rgba(232, 186, 102, 0.46);
+            box-shadow: 0 18px 40px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 236, 190, 0.2);
+        }
+        .result-card-archive::before {
+            content: "";
+            position: absolute;
+            inset: 6px;
+            border-radius: 0.75rem;
+            border: 1px solid rgba(232, 186, 102, 0.16);
+            pointer-events: none;
+        }
+        .result-source-bar a {
+            color: #e6cca7;
+            text-decoration: none;
+            border-bottom: 1px solid rgba(230, 204, 167, 0.35);
+        }
+        .dossier-shell {
+            position: relative;
+            background:
+                radial-gradient(ellipse 90% 40% at 50% 0%, rgba(255, 250, 236, 0.9), transparent 70%),
+                linear-gradient(180deg, #faf3e3 0%, #f0e3c8 100%);
+            border: 1.5px solid rgba(168, 122, 58, 0.72);
+            box-shadow:
+                0 32px 84px rgba(0, 0, 0, 0.82),
+                0 0 0 5px rgba(24, 16, 10, 0.78),
+                inset 0 1px 0 rgba(255, 253, 245, 0.95);
+        }
+        .dossier-shell::after {
+            content: "";
+            position: absolute;
+            inset: 8px;
+            border-radius: 12px;
+            border: 1px solid rgba(154, 110, 48, 0.24);
+            pointer-events: none;
+        }
+        .dossier-header {
+            background: linear-gradient(180deg, rgba(138, 96, 42, 0.16) 0%, rgba(138, 96, 42, 0.04) 100%);
+            border-bottom: 1.5px solid rgba(138, 96, 42, 0.34);
+        }
+        #dossier-title {
+            color: #140f0a;
+            font-size: 1.55rem;
+            font-weight: 700;
+            letter-spacing: 0.05em;
+        }
+        #dossier-trial-type {
+            color: #292018;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+        #dossier-date-hint {
+            color: #5c3e18;
+            font-size: 0.88rem;
+            font-weight: 500;
+        }
+        #modal-dossier h4 {
+            font-size: 0.96rem;
+            font-weight: 700;
+            letter-spacing: 0.12em;
+        }
+        #dossier-summary {
+            color: #17120d;
+            font-size: 1.04rem;
+            font-weight: 500;
+            line-height: 1.9;
+        }
+        #dossier-prosecution,
+        #dossier-defense {
+            list-style: none;
+            padding-left: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        #dossier-prosecution li,
+        #dossier-defense li {
+            position: relative;
+            padding-left: 16px;
+            color: #1d1712;
+            font-size: 0.96rem;
+            font-weight: 500;
+            line-height: 1.82;
+            text-align: justify;
+        }
+        #dossier-prosecution li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.72em;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #991b1b;
+        }
+        #dossier-defense li::before {
+            content: "";
+            position: absolute;
+            left: 0;
+            top: 0.72em;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #334155;
+        }
+        #dossier-evidence {
+            color: #17120d;
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.85;
+        }
+        .brass-card {
+            background: linear-gradient(180deg, rgba(18, 22, 32, 0.92) 0%, rgba(10, 13, 20, 0.96) 100%);
+            border: 1px solid rgba(197, 164, 126, 0.26);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(236, 232, 225, 0.08);
+        }
+        @media (max-width: 639px) {
+            .verdict-medallion { width: 96px; height: 96px; padding: 8px; }
+            .verdict-medallion::before { inset: 5px; }
+            .verdict-medallion .medallion-title { font-size: 14px; }
+            .verdict-medallion[data-verdict="death"] .medallion-title { font-size: 18px; }
+            .verdict-medallion .medallion-stack { font-size: 13.5px; }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="ambient-backdrop" aria-hidden="true">
+        <div class="ambient-image"></div>
+        <div class="ambient-ray"></div>
+        <div class="ambient-shadow"></div>
+    </div>
+
+    <!-- 頂部極簡橫向導覽列（與全站一致） -->
+    <nav class="top-site-nav" aria-label="主導覽列">
+        <div class="top-nav-inner">
+            <a href="index.html" class="top-nav-item">議題簡介</a>
+            <a href="part1.html" class="top-nav-item">社群數據分析</a>
+            <a href="part2.html" class="top-nav-item">熱門貼文分析</a>
+            <a href="part3.html" class="top-nav-item">有趣發現</a>
+            <a href="part4.html" class="top-nav-item active">判決小遊戲</a>
+        </div>
+    </nav>
+
+    <main class="game-shell">
+        <!-- 精簡遊戲控制列 -->
+        <div class="game-toolbar">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/35 text-amber-300 text-base shrink-0" aria-hidden="true">⚖️</span>
+                <span class="game-toolbar-title truncate">你來敲法槌：2025 死刑量刑模擬法庭</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button id="btn-sound" type="button" class="px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-stone-700/80 text-xs font-medium text-stone-200 flex items-center gap-1.5 cursor-pointer transition-colors" aria-label="切換音效">
+                    <span id="sound-icon">🔊</span>
+                    <span id="sound-label" class="hidden sm:inline">音效開</span>
+                </button>
+                <button id="btn-restart-top" type="button" class="hidden px-3 py-1.5 rounded-lg bg-stone-900 hover:bg-stone-800 border border-amber-700/40 text-xs font-medium text-amber-200 cursor-pointer transition-colors">
+                    重新開庭
+                </button>
+            </div>
+        </div>
+
+        <!-- SCREEN 1: GAME COVER -->
+        <section id="screen-start" class="py-1 sm:py-2 animate-fade-up">
+            <div class="relative rounded-3xl cover-stage overflow-hidden max-w-3xl mx-auto">
+                <svg class="pointer-events-none absolute inset-0 w-full h-full object-cover" viewBox="0 0 760 480" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                    <defs>
+                        <linearGradient id="coverWallBg" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#1b1f29" />
+                            <stop offset="55%" stop-color="#11141c" />
+                            <stop offset="100%" stop-color="#090b10" />
+                        </linearGradient>
+                        <linearGradient id="coverBeam" x1="0.5" y1="0" x2="0.5" y2="1">
+                            <stop offset="0%" stop-color="#c5a47e" stop-opacity="0.22" />
+                            <stop offset="52%" stop-color="#c5a47e" stop-opacity="0.05" />
+                            <stop offset="100%" stop-color="#c5a47e" stop-opacity="0" />
+                        </linearGradient>
+                        <linearGradient id="coverBench" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="0%" stop-color="#382315" />
+                            <stop offset="100%" stop-color="#170e08" />
+                        </linearGradient>
+                    </defs>
+                    <rect width="760" height="480" fill="url(#coverWallBg)" />
+                    <polygon points="270,0 490,0 640,480 120,480" fill="url(#coverBeam)" />
+                    <g stroke="#2c313f" stroke-width="1.5" opacity="0.65" fill="none">
+                        <rect x="28" y="34" width="110" height="330" rx="4" />
+                        <rect x="40" y="46" width="86" height="306" rx="2" stroke-opacity="0.45" />
+                        <rect x="622" y="34" width="110" height="330" rx="4" />
+                        <rect x="634" y="46" width="86" height="306" rx="2" stroke-opacity="0.45" />
+                    </g>
+                    <rect x="160" y="0" width="14" height="410" fill="#181b24" opacity="0.7" />
+                    <rect x="586" y="0" width="14" height="410" fill="#181b24" opacity="0.7" />
+                    <g transform="translate(380, 178)" opacity="0.11" stroke="#c5a47e" fill="none">
+                        <circle cx="0" cy="0" r="108" stroke-width="1.5" />
+                        <circle cx="0" cy="0" r="96" stroke-width="0.9" stroke-dasharray="6 5" />
+                        <line x1="0" y1="-64" x2="0" y2="58" stroke-width="3.5" />
+                        <line x1="-64" y1="-34" x2="64" y2="-34" stroke-width="3" />
+                        <path d="M-64,-34 L-82,12 L-46,12 Z" stroke-width="2" />
+                        <path d="M64,-34 L46,12 L82,12 Z" stroke-width="2" />
+                        <path d="M-86,12 Q-64,28 -42,12 Z" fill="#c5a47e" fill-opacity="0.3" />
+                        <path d="M42,12 Q64,28 86,12 Z" fill="#c5a47e" fill-opacity="0.3" />
+                        <rect x="-26" y="54" width="52" height="9" rx="3" fill="#c5a47e" fill-opacity="0.3" />
+                    </g>
+                    <rect x="0" y="404" width="760" height="76" fill="url(#coverBench)" />
+                    <line x1="0" y1="404" x2="760" y2="404" stroke="#c5a47e" stroke-width="1.5" stroke-opacity="0.45" />
+                </svg>
+
+                <span class="dust-mote w-1.5 h-1.5" style="left: 24%; top: 44%; animation-delay: 0s;"></span>
+                <span class="dust-mote w-1 h-1" style="left: 38%; top: 28%; animation-delay: 1.6s;"></span>
+                <span class="dust-mote w-2 h-2" style="left: 63%; top: 38%; animation-delay: 2.8s;"></span>
+                <span class="dust-mote w-1.5 h-1.5" style="left: 74%; top: 56%; animation-delay: 4.1s;"></span>
+
+                <div class="pointer-events-none hidden sm:flex absolute top-8 right-8 px-3 py-1 rounded cover-stamp-mark font-serif-tc font-black text-sm tracking-[0.25em] select-none">
+                    開庭審判
+                </div>
+
+                <div class="relative z-10 px-6 pt-6 pb-7 sm:px-10 sm:pt-7 sm:pb-8 text-center max-w-2xl mx-auto flex flex-col items-center">
+                    <div class="relative w-36 h-24 mb-2 flex items-center justify-center">
+                        <div class="absolute inset-x-6 bottom-2 h-6 rounded-full bg-amber-500/20 blur-xl"></div>
+                        <svg viewBox="0 0 210 140" class="w-full h-full overflow-visible drop-shadow-[0_12px_22px_rgba(0,0,0,0.75)]" aria-hidden="true">
+                            <defs>
+                                <linearGradient id="heroWalnut" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#c97d32" />
+                                    <stop offset="45%" stop-color="#8b4513" />
+                                    <stop offset="100%" stop-color="#431d08" />
+                                </linearGradient>
+                                <linearGradient id="heroBrass" x1="0" y1="0" x2="1" y2="1">
+                                    <stop offset="0%" stop-color="#fffbeb" />
+                                    <stop offset="38%" stop-color="#e6cca7" />
+                                    <stop offset="78%" stop-color="#9e7d55" />
+                                    <stop offset="100%" stop-color="#6b4e2b" />
+                                </linearGradient>
+                                <linearGradient id="heroHandle" x1="0" y1="0" x2="0" y2="1">
+                                    <stop offset="0%" stop-color="#b06128" />
+                                    <stop offset="50%" stop-color="#6b3012" />
+                                    <stop offset="100%" stop-color="#361607" />
+                                </linearGradient>
+                            </defs>
+                            <ellipse cx="92" cy="118" rx="54" ry="10" fill="#0c0502" opacity="0.82" />
+                            <rect x="42" y="102" width="100" height="14" rx="6" fill="url(#heroWalnut)" stroke="url(#heroBrass)" stroke-width="1.2" />
+                            <ellipse cx="92" cy="102" rx="50" ry="8" fill="#5b2c13" stroke="#c5a47e" stroke-width="0.9" />
+                            <rect x="52" y="94" width="80" height="9" rx="4" fill="url(#heroWalnut)" />
+                            <ellipse cx="92" cy="94" rx="40" ry="6.5" fill="#9a5122" stroke="url(#heroBrass)" stroke-width="1.1" />
+                            <g class="animate-cover-gavel">
+                                <rect x="84" y="46" width="90" height="11" rx="5.5" fill="url(#heroHandle)" stroke="#92400e" stroke-width="0.9" />
+                                <rect x="151" y="44.5" width="9" height="14" rx="2.2" fill="url(#heroBrass)" stroke="#78350f" stroke-width="0.7" />
+                                <rect x="167" y="45.5" width="7" height="12" rx="3" fill="url(#heroBrass)" stroke="#78350f" stroke-width="0.7" />
+                                <rect x="64" y="23" width="38" height="54" rx="7" fill="url(#heroWalnut)" stroke="#b45309" stroke-width="1" />
+                                <rect x="63" y="45" width="40" height="9" rx="2" fill="url(#heroBrass)" stroke="#78350f" stroke-width="0.6" opacity="0.9" />
+                                <rect x="59" y="18" width="48" height="10" rx="4" fill="url(#heroBrass)" stroke="#78350f" stroke-width="0.8" />
+                                <rect x="59" y="72" width="48" height="10" rx="4" fill="url(#heroBrass)" stroke="#78350f" stroke-width="0.8" />
+                            </g>
+                        </svg>
+                    </div>
+
+                    <h2 class="font-serif-tc text-3xl sm:text-5xl font-black text-stone-50 tracking-wide leading-tight drop-shadow-[0_4px_16px_rgba(0,0,0,0.8)] mb-4">
+                        坐上審判席，你會怎麼判？
+                    </h2>
+
+                    <div class="flex items-center gap-3 mb-5">
+                        <span class="w-12 h-px bg-gradient-to-r from-transparent to-amber-400/75"></span>
+                        <span class="w-2 h-2 rotate-45 bg-amber-400"></span>
+                        <span class="w-12 h-px bg-gradient-to-l from-transparent to-amber-400/75"></span>
+                    </div>
+
+                    <p class="text-stone-200/95 text-sm sm:text-base leading-relaxed mb-5 max-w-lg drop-shadow">
+                        翻閱 4 件改編自 2025 年真實司法脈絡的卷宗，親手敲下你的法槌。
+                    </p>
+
+                    <button id="btn-start" type="button" class="btn-game-play btn-start-plaque group w-full sm:w-auto min-w-[228px] px-8 py-3.5 rounded-xl inline-flex items-center justify-center gap-3.5 cursor-pointer">
+                        <span class="btn-rivet" aria-hidden="true"></span>
+                        <span class="font-bold text-[18px] tracking-[0.22em] pl-[0.22em] text-[#120902] leading-none">開庭審理</span>
+                        <span class="btn-rivet" aria-hidden="true"></span>
+                    </button>
+
+                    <p class="text-[11px] text-amber-100/50 mt-5 tracking-wide">
+                        案件改編自 2025 年台灣公開司法與新聞資料・結算頁附完整查證來源
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 2: COURTROOM SCREEN -->
+        <section id="screen-court" class="hidden flex-col gap-2.5 sm:gap-3">
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-stone-900/85 border border-amber-900/30 rounded-2xl px-3.5 py-2 sm:px-4 sm:py-2.5 shadow-lg">
+                <div class="flex items-center gap-3 min-w-0">
+                    <span id="case-badge" class="px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs font-bold shrink-0">第 1 / 4 案</span>
+                    <div class="min-w-0">
+                        <h2 id="case-title" class="font-serif-tc text-base sm:text-lg font-bold text-stone-100 truncate">案名載入中</h2>
+                        <p id="case-date-hint" class="text-[11px] text-stone-400 truncate"></p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-3">
+                    <span id="file-read-pill" class="text-xs px-2.5 py-1 rounded-full bg-stone-800 text-stone-400 border border-stone-700">建議先閱卷</span>
+                    <div id="progress-dots" class="flex items-center gap-1.5" aria-label="審理進度"></div>
+                </div>
+            </div>
+
+            <div id="court-stage-wrapper" class="rounded-3xl brass-card court-wall overflow-hidden">
+                <div class="px-3.5 sm:px-4 py-2 sm:py-2.5 bg-stone-950/75 border-b border-amber-900/30 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-xs text-stone-300">
+                        <span class="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 font-semibold text-amber-300">審理焦點</span>
+                        <span id="case-tag" class="text-stone-200 font-medium"></span>
+                    </div>
+                    <div class="flex items-center gap-2 min-w-[168px] sm:min-w-[200px] flex-1 sm:flex-none justify-end">
+                        <span class="text-xs text-stone-400 shrink-0">社會輿論張力</span>
+                        <div class="flex-1 h-2.5 bg-stone-800 rounded-full overflow-hidden border border-stone-700/80 shadow-inner">
+                            <div id="tension-bar" class="h-full bg-amber-500 transition-all duration-500 rounded-full" style="width: 60%"></div>
+                        </div>
+                        <span id="tension-value" class="text-xs font-mono font-bold text-amber-300 w-9 text-right">60%</span>
+                    </div>
+                </div>
+
+                <div class="relative court-scene-pad overflow-hidden">
+                    <!-- 滿版法庭全景建築背景（陪審席、旁聽席、拱窗、暖光壁燈與木質地板） -->
+                    <svg class="pointer-events-none absolute inset-0 w-full h-full" viewBox="0 0 1000 370" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="stageWoodWall" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2c1e14" />
+                                <stop offset="56%" stop-color="#1f150e" />
+                                <stop offset="100%" stop-color="#120c08" />
+                            </linearGradient>
+                            <radialGradient id="stageGlowCenter" cx="42%" cy="18%" r="55%">
+                                <stop offset="0%" stop-color="#f2ba62" stop-opacity="0.22" />
+                                <stop offset="55%" stop-color="#b9772c" stop-opacity="0.06" />
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                            </radialGradient>
+                            <radialGradient id="sconceGlow" cx="50%" cy="50%" r="50%">
+                                <stop offset="0%" stop-color="#ffd98a" stop-opacity="0.34" />
+                                <stop offset="60%" stop-color="#c9802d" stop-opacity="0.08" />
+                                <stop offset="100%" stop-color="#000000" stop-opacity="0" />
+                            </radialGradient>
+                            <linearGradient id="stageFloor" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#2f1c10" />
+                                <stop offset="100%" stop-color="#150d08" />
+                            </linearGradient>
+                            <linearGradient id="juryRail" x1="0" y1="0" x2="0" y2="1">
+                                <stop offset="0%" stop-color="#7c4724" />
+                                <stop offset="100%" stop-color="#3a1e0e" />
+                            </linearGradient>
+                            <linearGradient id="stageBrass" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0%" stop-color="#6e471c" stop-opacity="0.3" />
+                                <stop offset="50%" stop-color="#e8bd72" stop-opacity="0.65" />
+                                <stop offset="100%" stop-color="#6e471c" stop-opacity="0.3" />
+                            </linearGradient>
+                        </defs>
+
+                        <rect width="1000" height="370" fill="url(#stageWoodWall)" />
+
+                        <g opacity="0.6">
+                            <rect x="18" y="28" width="160" height="205" rx="4" fill="#17100b" stroke="#5b3b1e" stroke-width="1.4" />
+                            <rect x="28" y="38" width="140" height="185" rx="2" fill="none" stroke="#9e6d36" stroke-width="0.7" opacity="0.45" />
+                            <rect x="198" y="22" width="190" height="211" rx="4" fill="#18110c" stroke="#5b3b1e" stroke-width="1.4" />
+                            <rect x="408" y="18" width="220" height="215" rx="5" fill="#1a120c" stroke="#6d4723" stroke-width="1.6" />
+                            <rect x="648" y="22" width="160" height="211" rx="4" fill="#18110c" stroke="#5b3b1e" stroke-width="1.4" />
+                            <rect x="658" y="32" width="140" height="191" rx="2" fill="none" stroke="#9e6d36" stroke-width="0.7" opacity="0.45" />
+                            <rect x="828" y="28" width="154" height="205" rx="4" fill="#17100b" stroke="#5b3b1e" stroke-width="1.4" />
+                            <rect x="838" y="38" width="134" height="185" rx="2" fill="none" stroke="#9e6d36" stroke-width="0.7" opacity="0.45" />
+                        </g>
+
+                        <g opacity="0.32">
+                            <path d="M852 175 L852 72 A38 38 0 0 1 928 72 L928 175 Z" fill="#4f3518" stroke="#c89347" stroke-width="1.4" />
+                            <line x1="890" y1="34" x2="890" y2="175" stroke="#c89347" stroke-width="1.1" />
+                            <line x1="852" y1="98" x2="928" y2="98" stroke="#c89347" stroke-width="1.1" />
+                            <line x1="852" y1="138" x2="928" y2="138" stroke="#c89347" stroke-width="1.1" />
+                        </g>
+
+                        <circle cx="188" cy="112" r="56" fill="url(#sconceGlow)" />
+                        <g transform="translate(188, 112)" opacity="0.78">
+                            <rect x="-3" y="4" width="6" height="12" rx="1.5" fill="#b47b34" />
+                            <ellipse cx="0" cy="-2" rx="6" ry="8" fill="#ffe5a3" opacity="0.85" />
+                        </g>
+                        <circle cx="638" cy="112" r="56" fill="url(#sconceGlow)" />
+                        <g transform="translate(638, 112)" opacity="0.78">
+                            <rect x="-3" y="4" width="6" height="12" rx="1.5" fill="#b47b34" />
+                            <ellipse cx="0" cy="-2" rx="6" ry="8" fill="#ffe5a3" opacity="0.85" />
+                        </g>
+                        <circle cx="818" cy="112" r="52" fill="url(#sconceGlow)" />
+                        <g transform="translate(818, 112)" opacity="0.72">
+                            <rect x="-3" y="4" width="6" height="12" rx="1.5" fill="#b47b34" />
+                            <ellipse cx="0" cy="-2" rx="6" ry="8" fill="#ffe5a3" opacity="0.8" />
+                        </g>
+
+                        <rect x="0" y="232" width="1000" height="6" fill="url(#stageBrass)" />
+                        <rect x="0" y="238" width="1000" height="132" fill="url(#stageFloor)" />
+
+                        <!-- 左側：陪審席 -->
+                        <g opacity="0.92">
+                            <g fill="#2d2017" stroke="#624124" stroke-width="0.9">
+                                <circle cx="42" cy="196" r="10.5" /><path d="M24 234 Q24 209 42 209 Q60 209 60 234 Z" />
+                                <circle cx="80" cy="194" r="10.5" /><path d="M62 234 Q62 207 80 207 Q98 207 98 234 Z" />
+                                <circle cx="118" cy="196" r="10.5" /><path d="M100 234 Q100 209 118 209 Q136 209 136 234 Z" />
+                                <circle cx="156" cy="195" r="10.5" /><path d="M138 234 Q138 208 156 208 Q174 208 174 234 Z" />
+                            </g>
+                            <g fill="#3a281b" stroke="#85582e" stroke-width="1">
+                                <circle cx="58" cy="218" r="11.5" /><path d="M38 258 Q38 232 58 232 Q78 232 78 258 Z" />
+                                <circle cx="102" cy="216" r="11.5" /><path d="M82 258 Q82 230 102 230 Q122 230 122 258 Z" />
+                                <circle cx="146" cy="218" r="11.5" /><path d="M126 258 Q126 232 146 232 Q166 232 166 258 Z" />
+                            </g>
+                            <rect x="14" y="246" width="176" height="10" rx="3" fill="url(#juryRail)" stroke="#9e6738" stroke-width="1" />
+                            <rect x="20" y="256" width="164" height="44" rx="2" fill="#2c190f" stroke="#53321d" stroke-width="1.2" />
+                            <rect x="64" y="269" width="76" height="18" rx="3" fill="#1b1008" stroke="#c89446" stroke-width="1" />
+                            <text x="102" y="281.5" text-anchor="middle" fill="#f3d598" font-size="8.5" font-weight="700" letter-spacing="1.8">陪審席</text>
+                        </g>
+
+                        <!-- 右側：旁聽席 -->
+                        <g opacity="0.88">
+                            <g fill="#2b1e16" stroke="#5c3d22" stroke-width="0.9">
+                                <circle cx="696" cy="200" r="10" /><path d="M679 236 Q679 212 696 212 Q713 212 713 236 Z" />
+                                <circle cx="738" cy="198" r="10" /><path d="M721 236 Q721 210 738 210 Q755 210 755 236 Z" />
+                                <circle cx="780" cy="201" r="10" /><path d="M763 236 Q763 213 780 213 Q797 213 797 236 Z" />
+                                <circle cx="848" cy="199" r="10" /><path d="M831 236 Q831 211 848 211 Q865 211 865 236 Z" />
+                                <circle cx="892" cy="197" r="10" /><path d="M875 236 Q875 209 892 209 Q909 209 909 236 Z" />
+                                <circle cx="936" cy="200" r="10" /><path d="M919 236 Q919 212 936 212 Q953 212 953 236 Z" />
+                            </g>
+                            <rect x="652" y="236" width="332" height="9" rx="2.5" fill="url(#juryRail)" stroke="#9a6436" stroke-width="1" />
+                            <rect x="658" y="245" width="320" height="36" fill="#26160d" stroke="#4f301b" stroke-width="1" opacity="0.85" />
+                            <rect x="774" y="254" width="88" height="17" rx="3" fill="#1b1008" stroke="#c89446" stroke-width="0.9" opacity="0.9" />
+                            <text x="818" y="266" text-anchor="middle" fill="#ecd092" font-size="8.2" font-weight="700" letter-spacing="2">旁聽席</text>
+                        </g>
+
+                        <g stroke="#5e3a1f" stroke-width="0.7" opacity="0.24">
+                            <line x1="0" y1="298" x2="1000" y2="298" />
+                            <line x1="0" y1="326" x2="1000" y2="326" />
+                            <line x1="0" y1="352" x2="1000" y2="352" />
+                        </g>
+
+                        <rect width="1000" height="370" fill="url(#stageGlowCenter)" />
+                        <rect width="1000" height="370" fill="url(#stageGlowCenter)" opacity="0.35" />
+                    </svg>
+                    <div class="relative z-10 grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
+                        <div class="md:col-span-8 flex flex-col items-center">
+                            <div class="relative w-full max-w-xl bg-gradient-to-b from-stone-50 to-stone-100 text-stone-900 rounded-2xl px-4 py-2.5 shadow-2xl border-2 border-amber-900/20 mb-2.5">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                                    <span id="defendant-name" class="text-xs font-bold text-stone-700"></span>
+                                    <span id="defendant-charge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-red-100 text-red-900 border border-red-200"></span>
+                                </div>
+                                <p id="defendant-quote" class="text-sm sm:text-[15px] font-medium leading-relaxed text-stone-900"></p>
+                                <div class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 w-4 h-4 bg-stone-100 border-r-2 border-b-2 border-amber-900/20 rotate-45"></div>
+                            </div>
+
+                            <div class="w-full max-w-lg mx-auto">
+                                <svg id="court-svg" viewBox="0 0 460 220" class="w-full h-auto block drop-shadow-[0_14px_28px_rgba(0,0,0,0.55)]" role="img" aria-label="模擬法庭畫面">
+                                    <defs>
+                                        <linearGradient id="wallPanel" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#352920" />
+                                            <stop offset="55%" stop-color="#221b16" />
+                                            <stop offset="100%" stop-color="#171310" />
+                                        </linearGradient>
+                                        <linearGradient id="pillarWood" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#2b1e16" />
+                                            <stop offset="50%" stop-color="#422f22" />
+                                            <stop offset="100%" stop-color="#231811" />
+                                        </linearGradient>
+                                        <linearGradient id="railWood" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#9e5e37" />
+                                            <stop offset="40%" stop-color="#744023" />
+                                            <stop offset="100%" stop-color="#3d2010" />
+                                        </linearGradient>
+                                        <linearGradient id="railBody" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#4b2917" />
+                                            <stop offset="100%" stop-color="#29150b" />
+                                        </linearGradient>
+                                        <linearGradient id="brassCrest" x1="0" y1="0" x2="1" y2="1">
+                                            <stop offset="0%" stop-color="#fef3c7" />
+                                            <stop offset="45%" stop-color="#f59e0b" />
+                                            <stop offset="100%" stop-color="#92400e" />
+                                        </linearGradient>
+                                        <radialGradient id="spotLight" cx="50%" cy="6%" r="72%">
+                                            <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.22" />
+                                            <stop offset="55%" stop-color="#d97706" stop-opacity="0.06" />
+                                            <stop offset="100%" stop-color="#fbbf24" stop-opacity="0" />
+                                        </radialGradient>
+                                        <radialGradient id="verdictAura" cx="50%" cy="55%" r="55%">
+                                            <stop id="aura-stop-1" offset="0%" stop-color="#000000" stop-opacity="0" />
+                                            <stop id="aura-stop-2" offset="100%" stop-color="#000000" stop-opacity="0" />
+                                        </radialGradient>
+                                        <clipPath id="wallClip">
+                                            <rect x="14" y="6" width="432" height="170" rx="12" />
+                                        </clipPath>
+                                    </defs>
+                                    <rect x="14" y="6" width="432" height="170" rx="12" fill="url(#wallPanel)" stroke="#5c4636" stroke-width="2" />
+                                    <g clip-path="url(#wallClip)">
+                                        <rect x="14" y="6" width="432" height="12" fill="#463326" />
+                                        <rect x="14" y="6" width="432" height="170" fill="url(#spotLight)" />
+                                        <rect x="14" y="6" width="432" height="170" fill="url(#verdictAura)" />
+                                        <rect x="108" y="18" width="16" height="158" fill="url(#pillarWood)" />
+                                        <rect x="336" y="18" width="16" height="158" fill="url(#pillarWood)" />
+                                        <rect x="30" y="28" width="64" height="128" rx="4" fill="#1d1713" stroke="#4d3b2f" stroke-width="1.4" />
+                                        <rect x="366" y="28" width="64" height="128" rx="4" fill="#1d1713" stroke="#4d3b2f" stroke-width="1.4" />
+                                        <g opacity="0.72" transform="translate(230, 44)">
+                                            <circle cx="0" cy="0" r="27" fill="#231912" stroke="url(#brassCrest)" stroke-width="1.8" />
+                                            <circle cx="0" cy="0" r="22.5" fill="none" stroke="#fbbf24" stroke-width="0.7" stroke-dasharray="2.5 2.2" opacity="0.75" />
+                                            <line x1="0" y1="-15" x2="0" y2="14" stroke="#f59e0b" stroke-width="2" stroke-linecap="round" />
+                                            <circle cx="0" cy="-15" r="2.2" fill="#fef08a" />
+                                            <line x1="-15" y1="-8" x2="15" y2="-8" stroke="#f59e0b" stroke-width="1.8" stroke-linecap="round" />
+                                            <path d="M-15,-8 L-19.5,3 L-10.5,3 Z" fill="none" stroke="#f59e0b" stroke-width="1.2" />
+                                            <path d="M-20.5,3 Q-15,7.5 -9.5,3 Z" fill="url(#brassCrest)" />
+                                            <path d="M15,-8 L10.5,3 L19.5,3 Z" fill="none" stroke="#f59e0b" stroke-width="1.2" />
+                                            <path d="M9.5,3 Q15,7.5 20.5,3 Z" fill="url(#brassCrest)" />
+                                            <rect x="-7" y="12.5" width="14" height="3" rx="1.2" fill="url(#brassCrest)" />
+                                        </g>
+                                        <g id="defendant-stage-pos" transform="translate(230, 134)">
+                                            <g id="defendant-avatar"></g>
+                                        </g>
+                                    </g>
+                                    <rect x="78" y="156" width="304" height="15" rx="4" fill="url(#railWood)" stroke="#b36d42" stroke-width="1.2" />
+                                    <rect x="90" y="171" width="280" height="41" rx="2" fill="url(#railBody)" stroke="#241208" stroke-width="1.5" />
+                                    <rect x="172" y="179" width="116" height="25" rx="4" fill="#1e1008" stroke="url(#brassCrest)" stroke-width="1.4" />
+                                    <text id="rail-label" x="230" y="195.5" text-anchor="middle" fill="#fde68a" font-size="11" font-weight="700" letter-spacing="3">被告席</text>
+                                </svg>
+                            </div>
+                        </div>
+
+                        <div class="md:col-span-4 flex flex-col items-center justify-between gap-2.5 pb-1">
+                            <div class="relative w-full max-w-[215px] h-28 flex items-center justify-center">
+                                <svg id="gavel-svg" viewBox="0 0 215 140" class="w-full h-full overflow-visible drop-shadow-[0_10px_18px_rgba(0,0,0,0.55)]" aria-hidden="true">
+                                    <defs>
+                                        <linearGradient id="gavelHead" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#5c280e" />
+                                            <stop offset="35%" stop-color="#b45309" />
+                                            <stop offset="65%" stop-color="#d97706" />
+                                            <stop offset="100%" stop-color="#4a1f0a" />
+                                        </linearGradient>
+                                        <linearGradient id="gavelHandle" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#a85a26" />
+                                            <stop offset="45%" stop-color="#6b3012" />
+                                            <stop offset="100%" stop-color="#3b1808" />
+                                        </linearGradient>
+                                        <linearGradient id="brassRing" x1="0" y1="0" x2="0" y2="1">
+                                            <stop offset="0%" stop-color="#fffbeb" />
+                                            <stop offset="32%" stop-color="#fbbf24" />
+                                            <stop offset="72%" stop-color="#b45309" />
+                                            <stop offset="100%" stop-color="#78350f" />
+                                        </linearGradient>
+                                        <linearGradient id="blockSide" x1="0" y1="0" x2="1" y2="0">
+                                            <stop offset="0%" stop-color="#3b1b0c" />
+                                            <stop offset="42%" stop-color="#7a3e1c" />
+                                            <stop offset="100%" stop-color="#2c1308" />
+                                        </linearGradient>
+                                    </defs>
+                                    <circle id="gavel-shockwave" cx="84" cy="100" r="22" fill="none" stroke="#fbbf24" stroke-width="4" opacity="0" />
+                                    <circle id="gavel-shockwave-2" cx="84" cy="100" r="22" fill="none" stroke="#ef4444" stroke-width="2.5" opacity="0" />
+                                    <ellipse cx="84" cy="119" rx="54" ry="11" fill="#0d0603" opacity="0.72" />
+                                    <rect x="33" y="102" width="102" height="15" rx="6" fill="url(#blockSide)" stroke="#d97706" stroke-width="1" />
+                                    <ellipse cx="84" cy="102" rx="51" ry="9" fill="#592c14" stroke="#f59e0b" stroke-width="0.9" />
+                                    <rect x="42" y="93" width="84" height="10" rx="4" fill="url(#blockSide)" />
+                                    <ellipse cx="84" cy="93" rx="42" ry="7.2" fill="#8c4820" stroke="url(#brassRing)" stroke-width="1.2" />
+                                    <g id="gavel-group" style="transform: rotate(-28deg); transform-origin: 82% 76%;">
+                                        <rect x="76" y="42" width="96" height="12" rx="6" fill="url(#gavelHandle)" stroke="#92400e" stroke-width="1" />
+                                        <rect x="148" y="40.5" width="9" height="15" rx="2.2" fill="url(#brassRing)" stroke="#78350f" stroke-width="0.7" />
+                                        <rect x="165" y="41.5" width="8" height="13" rx="3" fill="url(#brassRing)" stroke="#78350f" stroke-width="0.7" />
+                                        <rect x="55" y="18" width="42" height="58" rx="8" fill="url(#gavelHead)" stroke="#b45309" stroke-width="1.1" />
+                                        <rect x="54" y="42" width="44" height="10" rx="2" fill="url(#brassRing)" stroke="#78350f" stroke-width="0.6" opacity="0.88" />
+                                        <rect x="50" y="13" width="52" height="11" rx="4.5" fill="url(#brassRing)" stroke="#78350f" stroke-width="0.9" />
+                                        <rect x="50" y="70" width="52" height="11" rx="4.5" fill="url(#brassRing)" stroke="#78350f" stroke-width="0.9" />
+                                    </g>
+                                </svg>
+                                <div id="verdict-stamp" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+                                    <div id="verdict-stamp-text" class="px-4 py-1.5 rounded-lg border-4 border-red-500 text-red-400 bg-stone-950/90 font-serif-tc font-black text-xl tracking-widest shadow-2xl">
+                                        死刑
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button id="btn-open-file" type="button" class="btn-game-play btn-secondary-plaque relative w-full max-w-[244px] px-5 py-3.5 rounded-xl inline-flex items-center justify-center gap-3 cursor-pointer">
+                                <span class="btn-rivet" aria-hidden="true"></span>
+                                <span class="relative z-10 inline-flex items-center gap-2 font-bold text-[15px] tracking-[0.14em] leading-none">
+                                    <span>查看案件卷宗</span>
+                                    <span id="file-dot" class="w-2 h-2 rounded-full bg-red-500 animate-pulse shrink-0"></span>
+                                </span>
+                                <span class="btn-rivet" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-controls" class="wood-desk px-3.5 py-3 sm:px-6 sm:py-4 border-t border-amber-700/40">
+                    <div class="flex flex-col gap-4">
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 justify-items-center py-0.5">
+                            <button type="button" data-verdict="free" aria-pressed="false" class="verdict-choice verdict-medallion">
+                                <span class="medallion-stack">
+                                    <span>無罪</span>
+                                    <span class="medallion-divider" aria-hidden="true"></span>
+                                    <span>緩刑</span>
+                                </span>
+                            </button>
+                            <button type="button" data-verdict="prison" aria-pressed="false" class="verdict-choice verdict-medallion">
+                                <span class="medallion-title">有期徒刑</span>
+                            </button>
+                            <button type="button" data-verdict="life" aria-pressed="false" class="verdict-choice verdict-medallion">
+                                <span class="medallion-title">無期徒刑</span>
+                            </button>
+                            <button type="button" data-verdict="death" aria-pressed="false" class="verdict-choice verdict-medallion">
+                                <span class="medallion-title">死刑</span>
+                            </button>
+                        </div>
+
+                        <div id="prison-stepper" class="hidden flex-wrap items-center justify-center gap-2 bg-stone-950/65 rounded-xl px-4 py-3 border border-amber-700/40">
+                            <span class="text-xs text-stone-300 mr-1">調整刑期：</span>
+                            <button id="btn-yr-m5" type="button" class="tactile-btn px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold border border-stone-600 cursor-pointer">−5 年</button>
+                            <button id="btn-yr-m1" type="button" class="tactile-btn px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold border border-stone-600 cursor-pointer">−1 年</button>
+                            <div class="px-4 py-1 rounded-lg bg-amber-950/85 border border-amber-500/50 text-amber-300 font-mono font-bold text-base min-w-[96px] text-center">
+                                <span id="prison-years-display">15</span> 年
+                            </div>
+                            <button id="btn-yr-p1" type="button" class="tactile-btn px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold border border-stone-600 cursor-pointer">+1 年</button>
+                            <button id="btn-yr-p5" type="button" class="tactile-btn px-3 py-1.5 rounded-lg bg-stone-800 hover:bg-stone-700 text-stone-200 text-xs font-bold border border-stone-600 cursor-pointer">+5 年</button>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-between gap-3 pt-1">
+                            <div class="text-sm text-amber-100/90 flex items-center gap-2">
+                                <span>目前擬定判決：</span>
+                                <strong id="selected-preview" class="px-3 py-0.5 rounded-lg bg-stone-950/60 border border-amber-500/40 text-amber-300 font-bold text-base">無期徒刑</strong>
+                            </div>
+                            <button id="btn-deliver" type="button" class="btn-game-play btn-start-plaque group w-full sm:w-auto min-w-[218px] px-7 py-3.5 rounded-xl inline-flex items-center justify-center gap-3.5 cursor-pointer">
+                                <span class="btn-rivet" aria-hidden="true"></span>
+                                <span class="relative z-10 font-bold text-[17px] tracking-[0.18em] leading-none text-[#120902]">敲槌宣判</span>
+                                <span class="btn-rivet" aria-hidden="true"></span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="panel-result" class="hidden bg-stone-950/92 border-t border-amber-700/40 px-3.5 py-4 sm:px-6 sm:py-5 animate-fade-up">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 sm:gap-4 mb-4">
+                        <div class="result-card-court rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                            <div class="relative z-10">
+                                <div class="flex items-center justify-between gap-3 pb-3 mb-4 border-b border-amber-500/15">
+                                    <span class="font-serif-tc text-[13px] font-bold tracking-[0.14em] text-stone-300">你的宣判與法庭反應</span>
+                                    <span id="result-player-pill" class="px-3 py-1 rounded-full text-xs font-bold tracking-wider"></span>
+                                </div>
+                                <p id="result-reaction" class="text-[14.5px] text-stone-100/95 leading-[1.85] mb-5"></p>
+                            </div>
+                            <div class="relative z-10 rounded-r-xl bg-stone-950/80 border border-stone-800/80 border-l-2 border-l-amber-400/85 px-4 py-3 text-[12.5px] text-stone-300 leading-[1.75]">
+                                <div class="text-[11px] font-bold tracking-[0.12em] text-amber-300 mb-1">憲判字第 8 號視角</div>
+                                <span id="result-const-note"></span>
+                            </div>
+                        </div>
+
+                        <div class="result-card-archive rounded-2xl p-5 sm:p-6 flex flex-col justify-between">
+                            <div class="relative z-10">
+                                <div class="flex flex-wrap items-center justify-between gap-2.5 pb-3 mb-4 border-b border-amber-500/22">
+                                    <span class="font-serif-tc text-[13px] font-bold tracking-[0.14em] text-amber-200">2025 真實原型脈絡</span>
+                                    <span id="result-real-pill" class="px-3 py-1 rounded-full text-[11.5px] font-bold tracking-wide bg-amber-500/15 text-amber-200 border border-amber-400/45"></span>
+                                </div>
+                                <p id="result-real-story" class="text-[14.5px] text-stone-50/95 leading-[1.85] mb-3.5"></p>
+                                <div class="rounded-xl bg-black/25 border border-amber-500/18 px-3.5 py-2.5 mb-4">
+                                    <p id="result-real-key" class="text-[12.5px] text-amber-100/85 leading-[1.75]"></p>
+                                </div>
+                            </div>
+                            <div id="result-source-mini" class="result-source-bar relative z-10 pt-3 border-t border-amber-500/20 text-[11.5px] text-stone-400 flex flex-wrap items-center gap-x-2 gap-y-1"></div>
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button id="btn-next" type="button" class="btn-game-play btn-start-plaque w-full sm:w-auto min-w-[232px] px-7 py-3.5 rounded-xl inline-flex items-center justify-center gap-3.5 cursor-pointer">
+                            <span class="btn-rivet" aria-hidden="true"></span>
+                            <span id="btn-next-label" class="relative z-10 font-extrabold text-[17px] tracking-[0.18em] leading-none text-[#160a02]">進入下一案 →</span>
+                            <span class="btn-rivet" aria-hidden="true"></span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SCREEN 3: SUMMARY SCREEN -->
+        <section id="screen-summary" class="hidden flex-col gap-5 py-2 animate-fade-up">
+            <div class="rounded-3xl brass-card court-wall p-6 sm:p-9">
+                <div class="text-center max-w-2xl mx-auto mb-7">
+                    <div class="inline-block px-3.5 py-1 rounded-full bg-amber-500/15 border border-amber-500/35 text-amber-300 text-xs font-bold mb-3">
+                        4 案審理完畢｜量刑風格報告
+                    </div>
+                    <div id="summary-dino-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-red-950/90 border border-red-500/70 text-red-200 text-xs font-bold tracking-wider mb-3 shadow-lg">
+                        <span>隱藏稱號解鎖</span>
+                    </div>
+                    <h2 id="summary-archetype" class="font-serif-tc text-2xl sm:text-3xl font-bold text-stone-50 mb-3"></h2>
+                    <p id="summary-desc" class="text-sm sm:text-base text-stone-300 leading-relaxed"></p>
+                </div>
+
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-7">
+                    <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-4 text-center">
+                        <div class="text-xs text-stone-400 mb-1">判處死刑</div>
+                        <div id="stat-death" class="text-3xl font-black text-red-400">0</div>
+                    </div>
+                    <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-4 text-center">
+                        <div class="text-xs text-stone-400 mb-1">無期徒刑</div>
+                        <div id="stat-life" class="text-3xl font-black text-indigo-300">0</div>
+                    </div>
+                    <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-4 text-center">
+                        <div class="text-xs text-stone-400 mb-1">有期徒刑／其他</div>
+                        <div id="stat-other" class="text-3xl font-black text-amber-300">0</div>
+                    </div>
+                    <div class="rounded-2xl bg-stone-900/90 border border-stone-800 p-4 text-center">
+                        <div class="text-xs text-stone-400 mb-1">完整閱卷率</div>
+                        <div id="stat-read" class="text-3xl font-black text-emerald-400">0%</div>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto rounded-2xl border border-stone-800 mb-7 shadow-inner">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-stone-950/95 text-stone-400 text-xs border-b border-stone-800">
+                                <th class="py-3.5 px-4">改編案件</th>
+                                <th class="py-3.5 px-4">核心爭點</th>
+                                <th class="py-3.5 px-4">你的判決</th>
+                                <th class="py-3.5 px-4">真實原型走向</th>
+                            </tr>
+                        </thead>
+                        <tbody id="summary-table-body" class="divide-y divide-stone-800/80 bg-stone-900/55"></tbody>
+                    </table>
+                </div>
+
+                <div id="summary-conflict-section" class="mb-6 rounded-2xl bg-stone-950/75 border border-red-900/45 p-4 sm:p-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="font-serif-tc text-base font-bold text-red-200">庭外輿論與法理角力紀錄</h3>
+                        <span id="summary-wrong-badge" class="px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-red-950/80 border border-red-700/60 text-red-200">失誤 0 次</span>
+                    </div>
+                    <div id="summary-conflict-list" class="space-y-3 text-sm"></div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-center gap-4 mb-8">
+                    <button id="btn-copy-summary" type="button" class="btn-game-play btn-secondary-plaque w-full sm:w-auto min-w-[228px] px-7 py-3.5 rounded-xl inline-flex items-center justify-center gap-3.5 cursor-pointer">
+                        <span class="btn-rivet" aria-hidden="true"></span>
+                        <span class="relative z-10 font-bold text-[15px] tracking-[0.12em] leading-none">複製判決結果摘要</span>
+                        <span class="btn-rivet" aria-hidden="true"></span>
+                    </button>
+                    <button id="btn-restart-final" type="button" class="btn-game-play btn-start-plaque w-full sm:w-auto min-w-[228px] px-7 py-3.5 rounded-xl inline-flex items-center justify-center gap-3.5 cursor-pointer">
+                        <span class="btn-rivet" aria-hidden="true"></span>
+                        <span class="relative z-10 font-bold text-[16px] tracking-[0.16em] leading-none text-[#120902]">重新開庭體驗</span>
+                        <span class="btn-rivet" aria-hidden="true"></span>
+                    </button>
+                </div>
+
+                <div class="rounded-2xl bg-stone-950/85 border border-stone-800 p-5 sm:p-6">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <h3 class="font-serif-tc text-base font-bold text-amber-300 flex items-center gap-2">
+                            <span>📚</span>
+                            <span>案件資料來源與查證出處</span>
+                        </h3>
+                        <span class="text-[11px] text-stone-500">所有真實案件事實皆取自公開司法與新聞資料</span>
+                    </div>
+                    <p class="text-xs text-stone-400 leading-relaxed mb-4">
+                        遊戲中各案之當事人姓名（如阿凱、阿陳、老吳、小明）與當庭陳述均經簡化改編；以下為 4 案對應之真實司法原型與公開查證出處：
+                    </p>
+                    <ul id="summary-sources-list" class="space-y-2.5 text-xs"></ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 頁尾設計框（與全站一致） -->
+    <footer class="site-footer" aria-label="專題製作團隊與資料來源">
+        <div class="colophon-frame">
+            <span class="frame-corner corner-tl" aria-hidden="true"></span>
+            <span class="frame-corner corner-tr" aria-hidden="true"></span>
+            <span class="frame-corner corner-bl" aria-hidden="true"></span>
+            <span class="frame-corner corner-br" aria-hidden="true"></span>
+            <div class="colophon-inner">
+                <h2 class="colophon-institution">國立政治大學社交與行動媒體</h2>
+                <div class="colophon-divider" aria-hidden="true"></div>
+                <dl class="colophon-list">
+                    <div class="colophon-row row-full">
+                        <dt>組員</dt>
+                        <dd>王翊丞（新聞四）、傅祥銨（新聞四）、黃文浩（新聞四）、巫琦（新聞四）</dd>
+                    </div>
+                    <div class="colophon-grid-2">
+                        <div class="colophon-row"><dt>指導老師</dt><dd>鄭宇君</dd></div>
+                        <div class="colophon-row"><dt>發布日期</dt><dd>2026年12月23日</dd></div>
+                        <div class="colophon-row"><dt>社群數據來源</dt><dd>OPview意藍資訊</dd></div>
+                        <div class="colophon-row"><dt>協作工具</dt><dd>google antigravity、Gemini</dd></div>
+                    </div>
+                </dl>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ARCHIVAL DOSSIER MODAL -->
+    <div id="modal-dossier" class="hidden fixed inset-0 z-50 bg-black/82 backdrop-blur-sm flex items-center justify-center p-4" role="dialog" aria-modal="true" aria-labelledby="dossier-title">
+        <div class="dossier-shell dossier-paper w-full max-w-2xl max-h-[90dvh] rounded-2xl flex flex-col overflow-hidden">
+            <div class="dossier-header px-6 py-5 flex items-start justify-between gap-4">
+                <div class="min-w-0">
+                    <div class="inline-flex items-center px-2.5 py-0.5 rounded-md bg-stone-900 text-amber-200 text-[10.5px] font-bold tracking-[0.2em] mb-2">
+                        模擬刑事卷宗
+                    </div>
+                    <h3 id="dossier-title" class="font-serif-tc text-xl sm:text-2xl font-black text-stone-900 tracking-[0.04em] leading-snug"></h3>
+                    <div class="mt-2.5 pt-2.5 border-t border-amber-900/18 space-y-1 text-[12.5px] leading-relaxed">
+                        <p id="dossier-trial-type" class="font-semibold text-stone-800"></p>
+                        <p id="dossier-date-hint" class="text-amber-950/80"></p>
+                    </div>
+                </div>
+                <button id="btn-close-dossier" type="button" class="w-9 h-9 rounded-full bg-stone-900/8 hover:bg-stone-900/18 border border-stone-900/15 text-stone-800 font-bold text-base flex items-center justify-center cursor-pointer shrink-0 transition-colors" aria-label="關閉卷宗">✕</button>
+            </div>
+            <div class="px-6 py-5 overflow-y-auto space-y-5 text-sm">
+                <div class="border-l-3 border-amber-800/70 pl-4 py-0.5">
+                    <h4 class="font-serif-tc text-[12px] font-bold tracking-[0.16em] text-amber-900 mb-1.5">案情摘要</h4>
+                    <p id="dossier-summary" class="text-[14.5px] text-stone-900 leading-[1.85]"></p>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="rounded-xl bg-[#fdf9ef] border border-red-900/20 border-l-4 border-l-red-800/80 p-5 shadow-sm">
+                        <h4 class="font-serif-tc text-red-950 pb-2 mb-3 border-b border-red-900/15">檢方／加重主張</h4>
+                        <ul id="dossier-prosecution"></ul>
+                    </div>
+                    <div class="rounded-xl bg-[#fdf9ef] border border-slate-700/20 border-l-4 border-l-slate-700/80 p-5 shadow-sm">
+                        <h4 class="font-serif-tc text-slate-900 pb-2 mb-3 border-b border-slate-700/15">辯方／程序爭點</h4>
+                        <ul id="dossier-defense"></ul>
+                    </div>
+                </div>
+                <div class="rounded-xl bg-amber-900/10 border border-amber-800/28 px-4 py-3.5">
+                    <h4 class="font-serif-tc text-[12px] font-bold tracking-[0.14em] text-amber-950 mb-1.5">關鍵量刑爭點</h4>
+                    <p id="dossier-evidence" class="text-stone-900 text-[13.5px] leading-[1.75]"></p>
+                </div>
+            </div>
+            <div class="px-6 py-4 bg-amber-900/10 border-t border-amber-900/20 flex justify-end">
+                <button id="btn-close-dossier-bottom" type="button" class="btn-game-play btn-secondary-plaque w-full sm:w-auto min-w-[228px] px-6 py-3 rounded-xl inline-flex items-center justify-center gap-3 cursor-pointer">
+                    <span class="btn-rivet" aria-hidden="true"></span>
+                    <span class="relative z-10 font-bold text-[14.5px] tracking-[0.12em] leading-none">閱卷完畢，返回審判席</span>
+                    <span class="btn-rivet" aria-hidden="true"></span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-stone-100 text-stone-900 font-bold text-sm shadow-2xl border border-stone-300"></div>
+
+    <!-- Stakeholder Protest Modal -->
+    <div id="modal-protest" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="animate-protest-pop w-full max-w-lg rounded-2xl border border-red-500/60 bg-stone-950 shadow-[0_24px_64px_rgba(0,0,0,0.85),0_0_36px_rgba(220,38,38,0.22)] overflow-hidden">
+            <div class="px-5 py-4 bg-gradient-to-r from-red-950 via-red-900/80 to-stone-950 border-b border-red-700/50 flex items-center justify-between gap-3">
+                <div>
+                    <div class="text-[11px] font-bold tracking-[0.18em] text-red-300 mb-0.5">庭外抗議・輿論張力 +15%</div>
+                    <h3 id="protest-case-title" class="font-serif-tc text-lg font-bold text-stone-50"></h3>
+                </div>
+                <span class="px-2.5 py-1 rounded-lg bg-red-600/25 border border-red-400/50 text-red-200 font-mono font-bold text-xs shrink-0" id="protest-tension-pill">+15%</span>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-md bg-stone-900 border border-stone-700 text-stone-300">你的判決：<strong id="protest-chosen" class="text-stone-100"></strong></span>
+                    <span class="px-2.5 py-1 rounded-md bg-amber-950/60 border border-amber-600/50 text-amber-200">基準判決：<strong id="protest-standard" class="text-amber-300"></strong></span>
+                </div>
+                <div class="rounded-xl bg-red-950/35 border-l-4 border-red-500 px-4 py-4">
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="protest-role" class="px-2.5 py-0.5 rounded-full bg-red-900/75 border border-red-500/45 text-red-100 text-xs font-bold"></span>
+                        <span class="text-[11px] text-red-300/80">當庭／庭外發聲</span>
+                    </div>
+                    <p id="protest-quote" class="text-sm sm:text-[15px] leading-relaxed text-stone-100 font-medium"></p>
+                </div>
+                <div class="pt-1 flex justify-end">
+                    <button id="btn-protest-ack" type="button" class="tactile-btn w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-b from-red-600 to-red-700 hover:from-red-500 hover:to-red-600 text-white font-bold text-sm tracking-wide border-b-2 border-red-900 shadow-lg cursor-pointer">
+                        收到抗議，繼續審理
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="part4.js"></script>
+</body>
+
+</html>
